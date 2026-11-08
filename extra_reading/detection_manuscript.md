@@ -361,10 +361,11 @@ logistic regression performed as well as the more complex algorithms.
   It is a weaker test than external validation, and the drop of 0.03–0.06 seen in those studies is
   still the realistic expectation for a new clinical setting.
 - **Regression performed as well as ML**, as found by Xu et al. (2024) in NHANES and by Christodoulou
-  et al. (2019) across 71 studies. This favours a transparent model that can be written as an equation
-  or nomogram.
-- **Comparison with OST.** OST is calculated from weight and age, and those two inputs carried most of
-  the signal here. The model's AUC was therefore close to OST's in the same women (0.747 vs 0.739;
+  et al. (2019) across 71 studies. A logistic-regression nomogram built on NHANES older adults reached
+  an AUC of 0.795 with 11 variables (Wang J et al., 2026). This favours a transparent model that can be
+  written as an equation or nomogram.
+- **Comparison with OST.** OST is calculated from weight and age and has been validated in US and
+  Dutch postmenopausal women (Geusens et al., 2002). Those two inputs carried most of the signal here. The model's AUC was therefore close to OST's in the same women (0.747 vs 0.739;
   0.786 vs 0.780), and the differences weren't statistically detectable. The model's added value is in
   what OST doesn't provide:
   - a calibrated individual probability rather than a score
@@ -480,14 +481,18 @@ to refer for DXA.
 ---
 
 ## References
-1. US Preventive Services Task Force. Screening for osteoporosis to prevent fractures:
-   recommendation statement. 2025.
-2. Zheng HW, Crandall CJ, et al. Identifying younger postmenopausal women with osteoporosis using
-   USPSTF-recommended osteoporosis risk assessment tools. *JAMA Netw Open*. 2025.
-3. Wu et al. Construction of predictive model for osteoporosis related factors among postmenopausal
-   women on the basis of logistic regression and Bayesian network. *Prev Med Rep*. 2023.
-4. Shim JG, et al. Application of machine learning approaches for osteoporosis risk prediction in
-   postmenopausal women. *Arch Osteoporos*. 2020.
+1. US Preventive Services Task Force, Nicholson WK, Silverstein M, Wong JB, Chelmow D, Coker TR, et al.
+   Screening for osteoporosis to prevent fractures: US Preventive Services Task Force recommendation
+   statement. *JAMA*. 2025;333(6):498–508. doi:10.1001/jama.2024.27154
+2. Zheng HW, Bui AAT, Ensrud KE, Wright NC, Manson JE, Watts NB, et al. Identifying younger
+   postmenopausal women with osteoporosis using USPSTF-recommended osteoporosis risk assessment
+   tools. *JAMA Netw Open*. 2025;8(3):e250626. doi:10.1001/jamanetworkopen.2025.0626
+3. Wu Y, Chao J, Bao M, Zhang N, Wang L. Construction of predictive model for osteoporosis related
+   factors among postmenopausal women on the basis of logistic regression and Bayesian network.
+   *Prev Med Rep*. 2023;35:102378. doi:10.1016/j.pmedr.2023.102378
+4. Shim JG, Kim DW, Ryu KH, Cho EA, Ahn JH, Kim JI, et al. Application of machine learning
+   approaches for osteoporosis risk prediction in postmenopausal women. *Arch Osteoporos*.
+   2020;15(1):169. doi:10.1007/s11657-020-00802-8
 5. Xu R, Chen Y, Yao Z, Wu W, Cui J, Wang R, et al. Application of machine learning algorithms to
    identify people with low bone density. *Front Public Health*. 2024;12:1347219.
    doi:10.3389/fpubh.2024.1347219
@@ -509,12 +514,17 @@ to refer for DXA.
 11. Zhang Y, Li S, Mai P, Su Q, Gao M, Zeng K, et al. An online non-radiographic osteoporosis
     prediction calculator constructed using interpretable machine learning. *BioData Mining*.
     2026;19:11. doi:10.1186/s13040-026-00520-w
-12. Christodoulou E, et al. A systematic review shows no performance benefit of machine learning over
-    logistic regression for clinical prediction models. *J Clin Epidemiol*. 2019.
-13. Riley RD, et al. Calculating the sample size required for developing a clinical prediction model.
-    *BMJ*. 2020.
-14. Collins GS, et al. TRIPOD+AI statement. *BMJ*. 2024.
-15. Looker AC, et al. Updated data on proximal femur bone mineral levels of US adults. *Osteoporos Int*.
-    1998.
-16. Geusens P, et al. Performance of risk indices for identifying low bone density in postmenopausal
-    women. *Mayo Clin Proc*. 2002.
+12. Christodoulou E, Ma J, Collins GS, Steyerberg EW, Verbakel JY, Van Calster B. A systematic review
+    shows no performance benefit of machine learning over logistic regression for clinical prediction
+    models. *J Clin Epidemiol*. 2019;110:12–22. doi:10.1016/j.jclinepi.2019.02.004
+13. Riley RD, Ensor J, Snell KIE, Harrell FE Jr, Martin GP, Reitsma JB, et al. Calculating the sample
+    size required for developing a clinical prediction model. *BMJ*. 2020;368:m441.
+    doi:10.1136/bmj.m441
+14. Collins GS, Moons KGM, Dhiman P, Riley RD, Beam AL, Van Calster B, et al. TRIPOD+AI statement:
+    updated guidance for reporting clinical prediction models that use regression or machine learning
+    methods. *BMJ*. 2024;385:e078378. doi:10.1136/bmj-2023-078378
+15. Looker AC, Wahner HW, Dunn WL, Calvo MS, Harris TB, Heyse SP, et al. Updated data on proximal
+    femur bone mineral levels of US adults. *Osteoporos Int*. 1998;8(5):468–489. doi:10.1007/s001980050093
+16. Geusens P, Hochberg MC, van der Voort DJ, Pols H, van der Klift M, Siris E, et al. Performance of
+    risk indices for identifying low bone density in postmenopausal women. *Mayo Clin Proc*.
+    2002;77(7):629–637. doi:10.4065/77.7.629
