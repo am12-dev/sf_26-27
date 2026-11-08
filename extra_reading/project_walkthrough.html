@@ -1653,7 +1653,7 @@
     <!-- ============================================================ -->
     <section id="honesty">
       <div class="sec-head">
-        <span class="sec-step">Step 12</span>
+        <span class="sec-step">Steps 12 and 15</span>
         <h2>The honesty checks</h2>
       </div>
 
@@ -1925,6 +1925,56 @@
           cases, or a variable that is not another measurement of body size.</p>
       </div>
 
+      <h3>Question four: does it still work on women measured years later?</h3>
+
+      <p>Cross-validation mixes all five survey rounds in every fold, so it cannot say whether a model
+        built on older data still works on newer patients. Step 15 (<code>temporal_validation</code>)
+        asks that directly. It trains on the four earlier rounds (2005–2014, 847 women), chooses the
+        algorithm by cross-validation <em>inside those rounds only</em>, and then scores that one choice,
+        once, on the most recent round (2017–March 2020, 264 women). Every candidate's test score is
+        printed, but only the one chosen in advance counts. Picking whichever happened to score best on
+        the test round would be the same selection bias the nested CV exists to remove.</p>
+
+      <div class="bleed">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th></th><th class="num">Osteopenia or worse</th><th class="num">Osteoporosis</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Test-round cases</td><td class="num">169 / 264</td><td class="num">20 / 264</td></tr>
+              <tr><td>Chosen on 2005–2014</td><td class="num">RF regressor</td><td class="num">Ridge regressor</td></tr>
+              <tr class="row-hi"><td><strong>Test AUC</strong></td><td class="num"><strong>0.735</strong></td><td class="num"><strong>0.793</strong></td></tr>
+              <tr><td>OST on the same women</td><td class="num">0.746</td><td class="num">0.769</td></tr>
+              <tr class="row-hi"><td><strong>Δ vs OST</strong></td><td class="num">−0.012 [−0.046, +0.021]</td><td class="num">+0.025 [−0.021, +0.080]</td></tr>
+              <tr><td>Nested CV, all rounds (for comparison)</td><td class="num">0.747</td><td class="num">0.786</td></tr>
+              <tr><td>Mean predicted vs observed risk</td><td class="num">0.582 vs 0.640</td><td class="num">0.068 vs 0.076</td></tr>
+              <tr><td>Calibration slope</td><td class="num">0.92</td><td class="num">0.95</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <caption>From <code>temporal_validation.csv</code>. Calibration figures come from an
+          <em>unweighted</em> logistic regression on the same panel: the headline models use balanced
+          class weights, which deliberately shift their probabilities.</caption>
+      </div>
+
+      <p>There are two findings, and they point in different directions. <strong>The ranking survives</strong>:
+        test AUCs sit within 0.01–0.02 of the nested estimates, and the comparison with OST is still
+        "not separable" at both thresholds. <strong>The absolute risk does not survive</strong>. The share
+        of women with osteopenia or worse rose steadily across rounds (53%, 55%, 57%, 59% and 64%), so a
+        model fitted on the earlier rounds under-predicts the latest one by about six percentage points.
+        The slope near 1 says the spread of risks transferred; it is the baseline that moved. A single
+        intercept update would fix it. Whether the rise is real or a change in scanning protocol hasn't
+        been checked yet.</p>
+
+      <div class="note caution">
+        <span class="note-label">What this does and does not show</span>
+        <p>This is a test over time, not a test in a new place. The later round used the same survey
+          design, the same DXA protocol and the same kind of participant, so it is a much easier test than
+          a real clinic cohort, where published models typically lose 0.03–0.06 AUC. With 20 test cases,
+          the osteoporosis column is imprecise.</p>
+      </div>
+
       <div class="note">
         <span class="note-label">A neat side result on regularisation</span>
         <p>The leaf-size sweep still points the counterintuitive way, but it no longer points very hard.
@@ -2191,6 +2241,14 @@
                 <td><span class="pill yes">Present</span></td>
                 <td>The sensitivity-first sweep. Carries <code>Model</code> and its AUC on every row so it
                   can never be mistaken for the table above.</td>
+              </tr>
+              <tr class="row-hi">
+                <td><code>temporal_validation.csv</code><br><span style="color:var(--ink-3);font-size:12.5px">new, step 15</span></td>
+                <td><span class="pill yes">Present</span></td>
+                <td>Trained on 2005–2014, tested once on 2017–March 2020. Two rows per target: the
+                  algorithm chosen on the training rounds (the result) and an unweighted logistic
+                  regression (which carries the calibration columns). Quote the chosen-on-train row, not
+                  whichever row scores best.</td>
               </tr>
               <tr class="row-hi">
                 <td><code>model_leaderboard_osteopenia.csv</code><br><code>model_leaderboard_osteoporosis.csv</code></td>
@@ -2482,9 +2540,12 @@
           effects, which biases toward <em>under</em>-stating the model's ceiling rather than overstating it.</dd>
 
         <dt>Has it been tested outside this dataset?</dt>
-        <dd>No. Everything here is internal cross-validation on one dataset. The nested-CV result is the
-          closest honest estimate of out-of-sample behaviour, but external validation on a genuine clinic
-          cohort has not been done and is the obvious next step.</dd>
+        <dd>Not outside NHANES. It has been tested on a later round of NHANES that it never saw in
+          training: trained on 2005–2014 and tested on 2017–2020, it scored 0.735 and 0.793, which is in
+          line with the nested CV. It was still not separable from OST, and it under-predicted absolute
+          risk because prevalence rose between rounds (<a href="#honesty">question four</a>). That is a
+          test of stability over time with the same survey design. External validation on a genuine clinic
+          cohort has not been done and is still the obvious next step.</dd>
 
         <dt>What about calcium and vitamin D? Surely those matter for bone density.</dt>
         <dd>They are measured here about as carefully as this dataset allows — supplement intake added to a
@@ -2705,7 +2766,7 @@
             <p style="margin-bottom:5px"><strong>An online non-radiographic osteoporosis prediction calculator constructed using interpretable machine learning</strong></p>
             <p style="margin-bottom:5px;color:var(--ink-3);font-size:14px">BioData Mining, 2026. Korean NHANES 2008–11. AUC 0.845, specificity 0.897; temporal validation AUC 0.876.<br>
               <a href="https://link.springer.com/article/10.1186/s13040-026-00520-w">https://link.springer.com/article/10.1186/s13040-026-00520-w</a></p>
-            <p style="margin-bottom:0">Closest in spirit to this work. Framed explicitly as a high-specificity <em>rule-in</em> tool to reduce unnecessary DXA rather than a population screener or a DXA replacement — and it includes the temporal validation this project still lacks.</p>
+            <p style="margin-bottom:0">Closest in spirit to this work. Framed explicitly as a high-specificity <em>rule-in</em> tool to reduce unnecessary DXA rather than a population screener or a DXA replacement — and, like step 15 here, it reports a temporal validation.</p>
           </dd>
         </div>
         <div>

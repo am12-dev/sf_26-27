@@ -1,9 +1,9 @@
 # Machine-Learning Identification of Low Bone Mineral Density from Primary-Care-Available Information in Postmenopausal Women Aged 50–65: A Cross-Sectional NHANES Study
 
-**Draft** · Prepared 31 October 2026 · Author: [student name] · Clinical adviser: [specialist name]
+**Draft** · Prepared 31 October 2026, revised 8 November 2026 (temporal validation added) · Author: [student name] · Clinical adviser: [specialist name]
 
-*Every figure in Sections 3.1–3.5 comes from the committed run of `OsteoporosisML.py` (files in
-`outputs/`). Section 5 describes planned work. Results in Section 5 that come from exploratory runs
+*Every figure in Sections 3.1–3.6 comes from `OsteoporosisML.py` (files in `outputs/`; Section 3.6
+from `temporal_validation.csv`, step 15). Section 5 describes planned work. Results in Section 5 that come from exploratory runs
 are labelled as exploratory.*
 
 > **Note on framing (remove before circulation).** This version presents the model as a detection
@@ -29,14 +29,19 @@ NHANES cycles (2005–2020; n = 1,111). Outcomes were the lower of the femoral-n
 T-scores: ≤ −1.0 (osteopenia or worse) and ≤ −2.5 (osteoporosis). Fifteen predictors were selected
 with an osteoporosis specialist: demographics, measured body size, reproductive history, medical and
 family history, lifestyle, mood and sleep. Eight algorithms were compared. Performance was estimated
-by nested 5-fold cross-validation, together with calibration and DXA referral analyses. A
-duplicate-respondent audit was built into the pipeline.
+by nested 5-fold cross-validation, together with calibration and DXA referral analyses. Temporal
+validation trained on 2005–2014 and tested on 2017–March 2020. A duplicate-respondent audit was built
+into the pipeline.
 
 **Results.** Of the 1,111 women, 645 (58.1%) had osteopenia or worse and 76 (6.8%) had osteoporosis.
 - **Osteopenia or worse:** nested-CV AUC **0.747**.
 - **Osteoporosis:** nested-CV AUC **0.786**.
 - Logistic regression performed as well as the tree-based and boosted models.
 - Predicted risks were well calibrated: Brier score 0.200, against 0.24 for a constant prediction.
+- **Temporal validation** (train 2005–2014, n = 847; test 2017–2020, n = 264): AUC **0.735**
+  (osteopenia or worse) and **0.793** (osteoporosis, 20 cases), in line with the cross-validated
+  estimates. The calibration slope was 0.92, but the model under-predicted risk in the later cycle
+  (mean 58% predicted vs 64% observed).
 - At a 40% risk threshold, the model identified 89.8% of women with osteopenia or worse while
   avoiding 19% of DXA scans.
 - Lower body weight was the dominant predictor (adjusted OR 0.51 per 10 kg). Older age, prior
@@ -45,8 +50,10 @@ duplicate-respondent audit was built into the pipeline.
 
 **Conclusions.** A model built only on information available at a primary-care visit identified
 postmenopausal women aged 50–65 with low bone density with acceptable discrimination and good
-calibration. Body weight and age carried most of the signal. The model could support DXA referral
-decisions in younger postmenopausal women, but external and temporal validation are needed first.
+calibration. Discrimination held up on a later survey cycle, although the baseline risk needed
+updating. Body weight and age carried most of the signal. The model could support DXA referral
+decisions in younger postmenopausal women, but external validation and local recalibration are needed
+first.
 
 **Keywords:** osteoporosis; osteopenia; machine learning; screening; postmenopausal women; NHANES;
 primary care; bone mineral density
@@ -171,6 +178,14 @@ balanced class weights.
   - depression (PHQ-9 ≥ 10)
   - two physical-activity measures
   - sleep in five categories
+- **Temporal validation:** following Xu et al. (2024), the four earlier cycles (2005–2014) formed
+  the training set and the most recent cycle (2017–March 2020) was held out and used once. The
+  algorithm was chosen by 5-fold cross-validation on the training cycles only, and that choice was
+  scored on the test cycle; the 2017–2020 data played no part in choosing it. The difference from OST
+  was estimated with a paired stratified bootstrap (1,000 replicates). Calibration was assessed with
+  an unweighted logistic regression on the same predictors, because balanced class weights shift
+  predicted probabilities by design. We report mean predicted against observed risk
+  (calibration-in-the-large), the calibration slope and the Brier score.
 - **Sample size:** events per predictor were checked against a minimum of 10 (Riley et al., 2020).
 - **Reproducibility:** fixed random seed. The full pipeline reproduces exactly from public data.
 
@@ -290,6 +305,41 @@ are closely correlated.
 - 3-fold instead of 5-fold nested CV gave 0.752 and 0.790.
 - Random-forest leaf size (1–50) changed the AUC by less than 0.01.
 
+### 3.6 Temporal validation
+The training cycles (2005–2014) held 847 women, 476 with osteopenia or worse and 56 with
+osteoporosis. The 2017–March 2020 test cycle held 264 women, 169 with osteopenia or worse and 20 with
+osteoporosis.
+
+**Table 5. Temporal validation: trained on 2005–2014, tested on 2017–March 2020**
+
+| | Osteopenia or worse | Osteoporosis |
+|---|---|---|
+| Cases / total in test cycle | 169 / 264 (64.0%) | 20 / 264 (7.6%) |
+| Algorithm chosen on training cycles | Random-forest regressor (T-score) | Ridge regressor (T-score) |
+| **Test AUC, chosen algorithm** | **0.735** | **0.793** |
+| Test AUC, logistic regression | 0.756 | 0.792 |
+| Range across all 8 algorithms | 0.735–0.759 | 0.779–0.822 |
+| Nested CV AUC, all cycles (Table 2) | 0.747 | 0.786 |
+| Mean predicted vs observed risk | 58.2% vs 64.0% | 6.8% vs 7.6% |
+| Calibration slope | 0.92 | 0.95 |
+| Brier score (constant prediction) | 0.194 (0.236) | 0.059 (0.070) |
+
+- **Discrimination held up over time.** Test AUCs on the later cycle were within about 0.01–0.02 of
+  the cross-validated estimates for both outcomes.
+- The algorithm chosen on the training cycles wasn't the best on the test cycle, but every algorithm
+  fell in a narrow band. As in Section 3.2, logistic regression was as good as the more complex
+  models.
+- **Calibration slopes were close to 1**, so the spread of predicted risks transferred without
+  overfitting.
+- **The baseline risk had drifted.** The proportion of women with osteopenia or worse rose steadily
+  across cycles (53%, 55%, 57%, 59% and 64%). A model trained on the earlier cycles therefore
+  under-predicted risk in 2017–2020 by about 6 percentage points for osteopenia or worse. A
+  single-intercept update would correct this.
+- For reference, OST scored 0.746 and 0.769 on the test cycle. The differences from the chosen
+  algorithm were −0.012 (95% CI −0.046 to +0.021) and +0.025 (−0.021 to +0.080), consistent with the
+  cross-validated comparison.
+- The osteoporosis result rests on 20 test cases, so its uncertainty is wide.
+
 ---
 
 ## 4. Discussion
@@ -298,7 +348,9 @@ are closely correlated.
 Using information available at a primary-care visit, the model identified postmenopausal women aged
 50–65 with osteopenia or worse (AUC 0.747) and osteoporosis (AUC 0.786). Discrimination was
 acceptable, and predicted risks were well calibrated. A 40% risk threshold would capture about 90% of
-women with osteopenia or worse while avoiding about one in five DXA scans.
+women with osteopenia or worse while avoiding about one in five DXA scans. Trained on 2005–2014 and
+tested on 2017–2020, the model kept its discrimination (0.735 and 0.793), but it under-predicted
+absolute risk in the later cycle.
 
 Body weight was by far the strongest predictor, followed by age. Prior fracture, estrogen use and
 income were also independently associated with low bone density, in the expected directions. Simple
@@ -312,7 +364,10 @@ logistic regression performed as well as the more complex algorithms.
   ML and regression similar (0.74 and 0.75).
 - **External validation typically lowers AUCs into this range.** An NHANES model of women aged 60 and
   over fell from 0.80 internally to 0.74 in a Chinese cohort (Tang et al., 2026). A nationwide Chinese
-  screening model scored 0.750 and 0.744 in two external cohorts.
+  screening model scored 0.750 and 0.744 in two external cohorts. Our temporal test lost little
+  discrimination, which is expected because the population and measurement protocol stayed the same.
+  It is a weaker test than external validation, and the drop of 0.03–0.06 seen in those studies is
+  still the realistic expectation for a new clinical setting.
 - **Regression performed as well as ML**, as found by Xu et al. (2024) in NHANES and by Christodoulou
   et al. (2019) across 71 studies. This favours a transparent model that can be written as an equation
   or nomogram.
@@ -335,10 +390,16 @@ that suits its resources: a lower threshold for high sensitivity, or a higher on
 results also suggest that adding nutrition, activity, sleep or mood questions to the clinic visit
 won't improve selection for DXA.
 
+The temporal result adds a practical point. The ranking of women by risk transferred to a later cycle,
+but the absolute probabilities didn't. Before a clinic uses fixed probability thresholds such as those
+in Table 3, the model's intercept should be updated to local prevalence. Thresholds defined by the
+fraction of women referred (for example, "scan the top half") are not affected by this drift.
+
 ### 4.4 Strengths
 - The outcome was DXA-measured BMD, not self-reported diagnosis.
 - The population was restricted to the age group where screening decisions are hardest.
 - Nested cross-validation kept model selection separate from evaluation.
+- Temporal validation on a held-out later cycle, with model choice made on the earlier cycles only.
 - Calibration and referral analyses were reported alongside discrimination.
 - Additional predictor sets were pre-specified, so null results are interpretable.
 - A built-in duplicate-respondent audit.
@@ -346,7 +407,10 @@ won't improve selection for DXA.
 - The pipeline is fully reproducible from public data.
 
 ### 4.5 Limitations
-1. **No external or temporal validation.** All estimates come from cross-validation within NHANES.
+1. **No external validation.** Temporal validation used a later NHANES cycle with the same sampling
+   design and DXA protocol, so it tests stability over time, not transfer to a clinical population.
+   The test cycle had only 20 osteoporosis cases. We haven't established whether the rise in
+   prevalence across cycles reflects a real population change or a change in measurement.
 2. **Osteoporosis is underpowered:** 76 cases, 4.75 events per predictor against a recommended 10. The
    osteoporosis AUC is less precise than the osteopenia AUC.
 3. **Single population:** non-Hispanic White women aged 50–65. The model can't yet be applied to other
@@ -367,8 +431,9 @@ The next phase would move the model from internal validation towards a tool that
 practice.
 
 ### 5.1 Validation
-- **Temporal validation.** Train on 2005–2014 and test on the held-out 2017–March 2020 cycle, following
-  Xu et al. (2024). This is the most direct test of whether the model holds up over time.
+- **Temporal validation is done** (Section 3.6). The follow-up is to explain the rise in prevalence
+  across cycles: check NHANES DXA documentation for changes in scanner, software or protocol, and
+  test whether intercept recalibration on part of the 2017–2020 cycle fixes calibration-in-the-large.
 - **External validation** in a clinical cohort with DXA, such as a health-system primary-care
   population, the Women's Health Initiative, or KNHANES. Expect a drop of about 0.03–0.06 in AUC.
 - **Survey-weighted estimates** for a contiguous cycle set, so results can describe US women aged 50–65.
@@ -384,7 +449,8 @@ practice.
 
 ### 5.3 Better evaluation
 - **Decision curve analysis** to show net benefit across thresholds.
-- **Calibration slope and intercept**, not just the curve.
+- **Calibration slope and intercept** for the cross-validated model as well. Only the temporal test
+  reports them so far.
 - **SHAP plots** for overall and individual explanation.
 - **A rule-out analysis** reporting NPV at a high-sensitivity threshold ("who can safely skip a
   scan"), as in the 2026 Chinese nationwide model.
@@ -413,9 +479,11 @@ practice.
 ## 6. Conclusions
 A machine-learning model using only information available at a primary-care visit identified
 postmenopausal women aged 50–65 with osteopenia or osteoporosis with acceptable discrimination and
-good calibration. Body weight and age carried most of the predictive signal, and logistic regression
-was sufficient. With temporal and external validation, the model could help primary-care clinicians
-decide which younger postmenopausal women to refer for DXA.
+good calibration. Its discrimination held when it was trained on earlier survey cycles and tested on
+a later one, although absolute risk needed recalibrating. Body weight and age carried most of the
+predictive signal, and logistic regression was sufficient. With external validation and local
+recalibration, the model could help primary-care clinicians decide which younger postmenopausal women
+to refer for DXA.
 
 ---
 

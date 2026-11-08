@@ -295,7 +295,11 @@ why there is no README in `outputs/` to drift out of sync. Tiers:
 - **PRESENT** — for the clinical audience: `nested_cv_verdict.csv` (the bottom line, open this first),
   `table_one.csv`, `clinical_predictor_table.csv`, `forest_plot_odds_ratios*.png`,
   `model_variable_ablation_*.csv`, `model_block_ablation_*.csv`, `calibration_*.png`,
-  `referral_table.csv`, `threshold_sweep.csv`, `model_leaderboard_*.csv`, `prespecified_arms.csv`.
+  `referral_table.csv`, `threshold_sweep.csv`, `model_leaderboard_*.csv`, `prespecified_arms.csv`,
+  `temporal_validation.csv` (step 15: train 2005–2014, test once on `TEMPORAL_TEST_CYCLE` =
+  2017_2020, model choice by CV on the training cycles only. Test AUC 0.735 / 0.793. Calibration is
+  from an *unweighted* LR and shows under-prediction, 0.582 predicted vs 0.640 observed, because
+  osteopenia+ prevalence rises across cycles. Quote the train-selected row, not the best test row).
 - **METHODS** — defends a methodological choice if challenged: `power_gate.csv`, `rf_leaf_tuning.csv`,
   `auc_decomposition.csv`.
 - **DIAGNOSTIC** — `coefficient_diagnostics.csv`. A leak and sign-error detector, in standardised units

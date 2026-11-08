@@ -135,6 +135,8 @@ FEMORAL_NECK_MEAN, FEMORAL_NECK_SD = 0.858, 0.120
 TOTAL_HIP_MEAN,    TOTAL_HIP_SD    = 0.942, 0.122
 
 SEED = 42
+# Temporal validation (step 15): train on every earlier cycle, test once on this one.
+TEMPORAL_TEST_CYCLE = '2017_2020'
 RF_MIN_SAMPLES_LEAF = 1
 RF_LEAF_GRID = [1, 2, 5, 10, 20, 50]
 LEAK_COEF_THRESHOLD = 2.0
@@ -2085,6 +2087,98 @@ def screening_tables(X, df, p_cal, oof_r):
     return ref, sweep
 
 
+def temporal_validation(X, df, test_cycle=TEMPORAL_TEST_CYCLE, seed=SEED):
+    """Train on the earlier cycles, test ONCE on the most recent one.
+
+    Cross-validation mixes cycles in every fold, so it cannot show whether the model
+    holds up on women measured years after the training data. Here the whole
+    'fit eight models, keep the best' procedure runs on the training cycles only —
+    model choice by 5-fold CV inside them — and the held-out cycle scores the winner.
+    Every candidate's test AUC is also printed, but only the train-selected model's is
+    the result; picking the best test AUC would be selection on the test set again.
+
+    Calibration uses an UNWEIGHTED logistic regression on the same panel, because
+    class_weight='balanced' shifts the intercept by design, so the headline models'
+    probabilities are not meant to match observed risk. Mean predicted vs observed risk
+    (calibration-in-the-large) is what detects a prevalence drift between cycles;
+    the calibration slope detects over- or under-fitting.
+    """
+    print_section(f'STEP 15: TEMPORAL VALIDATION — test on {test_cycle}')
+    test = (df['survey_cycle'] == test_cycle).to_numpy()
+    assert test.any() and (~test).any(), f"temporal split on {test_cycle} is empty"
+    train_cycles = sorted(df.loc[~test, 'survey_cycle'].unique())
+    print(f"  train {', '.join(train_cycles)}: n {(~test).sum():,}   "
+          f"test {test_cycle}: n {test.sum():,}")
+    ost_all = compute_baselines(df)['OST  0.2x(weight-age)']
+    t_all = df['t_score'].to_numpy()
+
+    rows = []
+    for target, label in [('at_risk', 'Osteopenia+ (T<=-1.0)'),
+                          ('osteoporosis', 'Osteoporosis (T<=-2.5)')]:
+        y_all = df[target].to_numpy()
+        X_tr, y_tr, t_tr = X[~test], y_all[~test], t_all[~test]
+        X_te, y_te, ost = X[test], y_all[test], ost_all[test]
+        pw = (y_tr == 0).sum() / max((y_tr == 1).sum(), 1)
+        cv = list(StratifiedKFold(n_splits=5, shuffle=True,
+                                  random_state=seed).split(X_tr, y_tr))
+        cands = []
+        for name, model in get_model_dictionary(pw).items():
+            p = cross_val_predict(_pipe(model), X_tr, y_tr, cv=cv,
+                                  method='predict_proba')[:, 1]
+            s = _pipe(model).fit(X_tr, y_tr).predict_proba(X_te)[:, 1]
+            cands.append((name, roc_auc_score(y_tr, p), s))
+        for name, reg in get_regressor_dictionary().items():
+            p = -cross_val_predict(_pipe(reg), X_tr, t_tr, cv=cv)
+            s = -_pipe(reg).fit(X_tr, t_tr).predict(X_te)
+            cands.append((name, roc_auc_score(y_tr, p), s))
+        best = max(cands, key=lambda c: c[1])
+
+        print(f"\n  {label}: train events {y_tr.sum()}/{len(y_tr)}   "
+              f"test events {y_te.sum()}/{len(y_te)}")
+        for name, cv_auc, s in cands:
+            print(f"    {name:<34} train CV {cv_auc:.3f}   test {roc_auc_score(y_te, s):.3f}"
+                  + ('   <- selected on train' if name == best[0] else ''))
+
+        lr = _pipe(LogisticRegression(max_iter=1000, random_state=seed)).fit(X_tr, y_tr)
+        p_lr = lr.predict_proba(X_te)[:, 1]
+        logit = np.log(np.clip(p_lr, 1e-6, 1 - 1e-6) / np.clip(1 - p_lr, 1e-6, None))
+        slope = LogisticRegression(C=1e6).fit(logit.reshape(-1, 1), y_te).coef_[0, 0]
+
+        for scorer, s in [(best[0] + ' (selected on train)', best[2]),
+                          ('Logistic regression, unweighted', p_lr)]:
+            d, lo, hi, p = bootstrap_delta_auc(y_te, s, ost)
+            rows.append({'Target': label, 'Test cycle': test_cycle,
+                         'Train n': int((~test).sum()), 'Train events': int(y_tr.sum()),
+                         'Test n': int(test.sum()), 'Test events': int(y_te.sum()),
+                         'Model': scorer, 'Test AUC': round(roc_auc_score(y_te, s), 3),
+                         'OST test AUC': round(roc_auc_score(y_te, ost), 3),
+                         'Delta vs OST': round(d, 3), '95% CI': f"[{lo:+.3f}, {hi:+.3f}]",
+                         'Verdict': 'Beats OST' if lo > 0 else 'Not separable',
+                         'Mean predicted': np.nan, 'Observed': np.nan,
+                         'Calibration slope': np.nan, 'Brier': np.nan,
+                         'Brier (constant)': np.nan})
+        rows[-1].update({
+            'Mean predicted': round(p_lr.mean(), 3), 'Observed': round(y_te.mean(), 3),
+            'Calibration slope': round(slope, 2),
+            'Brier': round(brier_score_loss(y_te, p_lr), 3),
+            'Brier (constant)': round(brier_score_loss(
+                y_te, np.full(len(y_te), y_tr.mean())), 3)})
+        r = rows[-2]
+        print(f"    OST on test {r['OST test AUC']:.3f}   selected - OST "
+              f"{r['Delta vs OST']:+.3f} {r['95% CI']}   {r['Verdict']}")
+        c = rows[-1]
+        print(f"    unweighted LR: mean predicted {c['Mean predicted']:.3f} vs observed "
+              f"{c['Observed']:.3f}   slope {c['Calibration slope']:.2f}   "
+              f"Brier {c['Brier']:.3f} (constant {c['Brier (constant)']:.3f})")
+
+    prev = df.groupby('survey_cycle')[['at_risk', 'osteoporosis']].mean().round(3)
+    print('\n  Prevalence by cycle — a drift here shows up as calibration-in-the-large:')
+    print(prev.to_string())
+    out = pd.DataFrame(rows)
+    save_csv(out, 'temporal_validation.csv', 'PRESENT')
+    return out
+
+
 def main():
     setup_directories()
     supp = load_supplements()
@@ -2126,6 +2220,7 @@ def main():
 
     p_cal = calibration_figure(X, df['at_risk'], 'Osteopenia+ (T<=-1.0)')
     screening_tables(X, df, p_cal, headline_oof)
+    temporal_validation(X, df)
 
     report_rf_tuning(X, df['at_risk'], 'Osteopenia+ (T<=-1.0)')
     run_arms(df, encoded, cohorts)

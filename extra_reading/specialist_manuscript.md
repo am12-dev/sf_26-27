@@ -1,9 +1,10 @@
 # Can a Questionnaire-Based Machine-Learning Model Improve on the Osteoporosis Self-Assessment Tool? A Leakage-Audited Analysis of Postmenopausal Women Aged 50–65 in NHANES
 
-**Draft for specialist review** · Prepared 25 October 2026 · Author: [student name] · Clinical adviser: [specialist name]
+**Draft for specialist review** · Prepared 25 October 2026, revised 8 November 2026 (temporal validation added) · Author: [student name] · Clinical adviser: [specialist name]
 
-*Draft for specialist review, not for wider circulation. All figures in Sections 3.1–3.6 come from
-the current committed run of the analysis pipeline (OsteoporosisML.py). Section 3.7 reports
+*Draft for specialist review, not for wider circulation. All figures in Sections 3.1–3.7 come from
+the analysis pipeline (OsteoporosisML.py; Section 3.7 from step 15, `temporal_validation.csv`).
+Section 3.8 reports
 exploratory analyses that are not yet part of the pipeline.*
 
 ---
@@ -22,8 +23,9 @@ hip DXA (n = 1,111). Outcomes were the lower of femoral-neck and total-hip T-sco
 (osteopenia or worse) and ≤ −2.5 (osteoporosis). We used 15 patient-reportable or nurse-measurable
 predictors from a specialist-approved list. Eight algorithms were evaluated by nested 5-fold
 cross-validation. The model-minus-OST difference in AUC was estimated with a paired bootstrap 95% CI.
-Seven additional predictor sets were pre-specified and tested. A duplicate-respondent audit was built
-in after we found overlapping NHANES releases.
+Seven additional predictor sets were pre-specified and tested. A temporal validation trained on
+2005–2014 and tested on 2017–March 2020. A duplicate-respondent audit was built in after we found
+overlapping NHANES releases.
 
 **Results.** 645 women (58.1%) had T ≤ −1.0 and 76 (6.8%) had T ≤ −2.5.
 - **Osteopenia+:** nested AUC **0.747** vs OST **0.739**, difference +0.008 (95% CI −0.008 to +0.025).
@@ -33,11 +35,15 @@ in after we found overlapping NHANES releases.
   the AUC from 0.755 to 0.603, and age plus weight alone gave 0.739.
 - None of the seven pre-specified additions improved discrimination: dietary or supplement vitamin D
   and calcium, serum 25(OH)D, rheumatoid arthritis, depression, physical activity, and sleep.
+- **Temporal validation** (train 2005–2014, test 2017–2020, n = 264) gave the same answer. The model
+  scored 0.735 vs OST 0.746 for osteopenia+ (difference −0.012, −0.046 to +0.021) and 0.793 vs 0.769
+  for osteoporosis (+0.025, −0.021 to +0.080; 20 cases).
 - In an exploratory all-race cohort (n = 2,820), the model exceeded OST for osteoporosis by +0.021
   (+0.008 to +0.035), but not for osteopenia+.
 
 **Conclusions.** In postmenopausal women aged 50–65, a machine-learning model built on
-questionnaire and examination data did not detectably outperform OST. Almost all of the predictive
+questionnaire and examination data did not detectably outperform OST, under cross-validation or on a
+later held-out survey cycle. Almost all of the predictive
 information is in body weight and age, which OST already uses. OST appears to be close to the
 practical limit of non-imaging, non-laboratory screening in this group. A small gain for osteoporosis in
 a larger, multi-ethnic cohort deserves confirmation.
@@ -175,6 +181,11 @@ balanced class weights.
   permutation importance; refitting without single variables (Holm-corrected) and without whole
   variable groups.
 - **Calibration.** Reliability curve and Brier score for a sigmoid-calibrated random forest.
+- **Temporal validation.** The four earlier cycles (2005–2014) formed the training set and the
+  2017–March 2020 cycle was held out and used once. The algorithm was chosen by 5-fold
+  cross-validation on the training cycles only. The difference from OST on the test cycle used the
+  same paired bootstrap. Calibration on the test cycle was assessed with an unweighted logistic
+  regression (mean predicted vs observed risk, calibration slope, Brier score).
 - **Clinical translation.** DXA referrals, cases found and cases missed at a range of cut-offs.
 - **Pre-specified additions.** Seven predictor sets, each tested on the women with that variable
   available, against a base model refitted on the same women.
@@ -240,7 +251,7 @@ the known higher BMD in type 2 diabetes.
 | Model − weight alone (95% CI) | +0.010 (−0.007 to +0.027) | +0.021 (−0.005 to +0.048) |
 | Verdict | No detectable difference | No detectable difference (underpowered) |
 
-![Figure 1. Difference in AUC between the model and OST, with 95% bootstrap CIs. Teal: primary analysis. Orange: exploratory all-race analysis (Section 3.7).](figures/fig_delta_auc_vs_ost.png)
+![Figure 1. Difference in AUC between the model and OST, with 95% bootstrap CIs. Teal: primary analysis. Orange: exploratory all-race analysis (Section 3.8).](figures/fig_delta_auc_vs_ost.png)
 
 **Findings:**
 - For **osteopenia+**, the model and OST were statistically indistinguishable. The difference was less
@@ -358,7 +369,34 @@ disappeared. Restricting to postmenopausal women cost almost nothing (−0.005).
 "ML beats OST" was caused entirely by duplicate leakage. All pre-correction figures (AUC 0.810, 0.806,
 0.833) are withdrawn.
 
-### 3.7 Exploratory analyses (outside the main pipeline)
+### 3.7 Temporal validation
+The model was trained on the four earlier cycles (847 women; 476 osteopenia+, 56 osteoporosis) and
+tested once on 2017–March 2020 (264 women; 169 osteopenia+, 20 osteoporosis).
+
+**Table 8. Trained on 2005–2014, tested on 2017–March 2020**
+
+| | Osteopenia+ | Osteoporosis |
+|---|---|---|
+| Algorithm chosen on training cycles | Random-forest regressor (T-score) | Ridge regressor (T-score) |
+| Test AUC, chosen algorithm | 0.735 | 0.793 |
+| Test AUC, logistic regression | 0.756 | 0.792 |
+| OST test AUC | 0.746 | 0.769 |
+| **Chosen algorithm − OST (95% CI)** | **−0.012 (−0.046 to +0.021)** | **+0.025 (−0.021 to +0.080)** |
+| Nested CV AUC, all cycles (Table 2) | 0.747 | 0.786 |
+| Mean predicted vs observed risk | 58.2% vs 64.0% | 6.8% vs 7.6% |
+| Calibration slope | 0.92 | 0.95 |
+
+- **The comparison with OST doesn't change on a later cycle.** Neither difference is detectable,
+  matching the cross-validated result in Section 3.2.
+- The model's discrimination held up over time: test AUCs were within about 0.01–0.02 of the nested
+  estimates.
+- **Prevalence rose across cycles** (osteopenia+: 53%, 55%, 57%, 59% and 64%). Trained on earlier
+  cycles, the model under-predicted absolute risk in 2017–2020 by about 6 points. A probability model
+  would need its intercept updated. OST produces a score, not a probability, so there is no fitted
+  baseline risk to go out of date.
+- With 20 test cases, the osteoporosis comparison is imprecise.
+
+### 3.8 Exploratory analyses (outside the main pipeline)
 These were run with separate scripts that use the pipeline's code unchanged. They have **not yet** been
 built into the pipeline with their own cohort checks, and are reported as hypothesis-generating.
 
@@ -399,7 +437,7 @@ weight carries most of the predictive information and age adds a modest amount; 
 OST's two inputs. Other recognised risk factors are associated with low BMD in the expected direction:
 prior fracture, estrogen use, steroid use, smoking and family history. Once weight and age are known,
 though, they add little to *discrimination*. No algorithm, and none of seven pre-specified additional
-variable sets, changed this.
+variable sets, changed this. Training on 2005–2014 and testing on 2017–2020 gave the same result.
 
 ### 4.2 Comparison with the literature
 - **OST performance here (0.739 for osteopenia+, 0.780 for osteoporosis)** lies within the published
@@ -433,11 +471,15 @@ variable sets, changed this.
 - The exploratory all-race result (+0.021 for osteoporosis) suggests ML may add a little for
   treatment-level disease when there are enough cases. It needs confirmation before it has any
   clinical relevance.
+- The temporal result is a further practical argument for OST. A fitted probability model went
+  out of calibration as prevalence changed between cycles. OST has no fitted baseline to update,
+  although its cut-offs would still need checking in each new population.
 
 ### 4.4 Strengths
 - OST was set as the comparator in advance, and the difference was tested with paired confidence
   intervals.
 - Nested cross-validation separates model selection from testing.
+- Temporal validation on a held-out later cycle, with model choice made on the earlier cycles only.
 - Additional predictor sets were pre-specified, so null findings are interpretable.
 - A built-in duplicate-respondent audit.
 - The predictor list was developed with an osteoporosis specialist.
@@ -445,17 +487,18 @@ variable sets, changed this.
 
 ### 4.5 Limitations
 1. **Osteoporosis is underpowered** in the main cohort: 76 cases, 4.75 events per predictor.
-2. **No external validation.** All estimates come from cross-validation within NHANES. Holding out one
-   survey cycle as a test set is planned.
+2. **No external validation.** The temporal test (Section 3.7) used a later NHANES cycle with the same
+   design and DXA protocol, so it tests stability over time, not transfer to a clinical population.
+   It had 20 osteoporosis cases. The cause of the rise in prevalence across cycles is not established.
 3. **Survey weights not applied.** The results describe this sample, not the US population.
 4. **Cross-sectional design.** The outcome is current BMD, not future fracture.
 5. **T-scores use a White female reference for all women,** which affects the comparisons between
-   race groups in Section 3.7.
+   race groups in Section 3.8.
 6. **Restricted population:** non-Hispanic White women in the main analysis; women aged 50–65 only;
    femoral neck and total hip only, with no lumbar spine.
 7. **Self-reported predictors** (fracture, steroid use, menopause timing) may be misclassified.
    Falls history was unavailable.
-8. **Exploratory analyses** (Section 3.7) used scripts outside the main pipeline and need to be
+8. **Exploratory analyses** (Section 3.8) used scripts outside the main pipeline and need to be
    formally integrated.
 
 ---
