@@ -74,7 +74,7 @@ design:
 - validating on a single random split
 
 Among clinical-predictor models in postmenopausal women, a 2026 systematic review found a pooled AUC
-of about 0.77. ML and regression performed similarly (0.74 and 0.75).
+of about 0.77 (Huang et al., 2026). ML and regression performed similarly (0.74 and 0.75).
 
 This study aimed to develop and internally validate an ML model that identifies **osteopenia** and
 **osteoporosis** in postmenopausal women aged 50–65 using only information available at a primary-care
@@ -352,11 +352,11 @@ logistic regression performed as well as the more complex algorithms.
 - **The performance matches comparable studies.** An independent NHANES analysis of postmenopausal
   women reported AUCs of 0.764 for a Bayesian network and 0.752 for logistic regression (Wu et al.,
   2023). In Korean postmenopausal women, survey-based models with 5-fold CV reached 0.65–0.74 (Shim et
-  al., 2020). A 2026 systematic review of 21 postmenopausal models reported a pooled AUC of 0.77, with
+  al., 2020). A 2026 systematic review of 21 studies in postmenopausal women reported a pooled AUC of 0.77 (Huang et al., 2026), with
   ML and regression similar (0.74 and 0.75).
 - **External validation typically lowers AUCs into this range.** An NHANES model of women aged 60 and
   over fell from 0.80 internally to 0.74 in a Chinese cohort (Tang et al., 2026). A nationwide Chinese
-  screening model scored 0.750 and 0.744 in two external cohorts. Our temporal test lost little
+  screening model scored 0.750 and 0.744 in two external cohorts (Sun et al., 2026). Our temporal test lost little
   discrimination, which is expected because the population and measurement protocol stayed the same.
   It is a weaker test than external validation, and the drop of 0.03–0.06 seen in those studies is
   still the realistic expectation for a new clinical setting.
@@ -445,13 +445,13 @@ practice.
   reports them so far.
 - **SHAP plots** for overall and individual explanation.
 - **A rule-out analysis** reporting NPV at a high-sensitivity threshold ("who can safely skip a
-  scan"), as in the 2026 Chinese nationwide model.
+  scan"), as in the Chinese nationwide model (Sun et al., 2026).
 - **Formal equivalence testing** against existing tools (OST, ORAI, OSIRIS, FRAX without BMD), using
   a margin agreed in advance with the specialist.
 
 ### 5.4 New predictors
 - **Height loss** measured against a recorded earlier height, which was a strong item in the Hong Kong
-  POST tool.
+  POST tool (Yang et al., 2023).
 - **Falls history,** kyphosis, early or surgical menopause, and number of teeth lost.
 - **Medication classes known to affect bone:** proton-pump inhibitors, aromatase inhibitors, thyroid
   hormone and anticonvulsants. An exploratory test of eight classes found no reliable gain in the
@@ -461,7 +461,7 @@ practice.
 
 ### 5.5 Towards a usable tool
 - **A nomogram or point score** derived from the logistic model for paper use.
-- **A web calculator with public code,** following the 2026 *BioData Mining* example.
+- **A web calculator with public code,** following Zhang et al. (2026).
 - **Fracture outcomes,** in a cohort with follow-up, to test whether women the model flags go on to
   fracture more often.
 - **A pilot in a primary-care clinic,** comparing referral numbers and DXA yield with usual care.
@@ -488,18 +488,27 @@ to refer for DXA.
    women on the basis of logistic regression and Bayesian network. *Prev Med Rep*. 2023.
 4. Shim JG, et al. Application of machine learning approaches for osteoporosis risk prediction in
    postmenopausal women. *Arch Osteoporos*. 2020.
-5. Xu et al. Machine learning models for osteoporosis prediction in NHANES. *Front Public Health*. 2024.
-6. Tang et al. Interpretable machine learning for osteoporosis in older women with external
-   validation. *Front Endocrinol*. 2026.
-7. Wang J, et al. Nomogram for osteoporosis risk in older adults (NHANES). *BMC Musculoskelet Disord*.
-   2026.
-8. Risk prediction models for postmenopausal osteoporosis: systematic review and meta-analysis. *BMC
-   Musculoskelet Disord*. 2026.
-9. Chinese nationwide osteoporosis screening model with external and fracture validation. *Osteoporos
-   Int*. 2026.
-10. Yang et al. POST: osteoporosis self-assessment tool for community use. *JMIR Aging*. 2023.
-11. Zhang et al. Machine-learning osteoporosis risk calculator with temporal validation. *BioData
-    Mining*. 2026.
+5. Xu R, Chen Y, Yao Z, Wu W, Cui J, Wang R, et al. Application of machine learning algorithms to
+   identify people with low bone density. *Front Public Health*. 2024;12:1347219.
+   doi:10.3389/fpubh.2024.1347219
+6. Tang T, Wang S, Cai S, Hu Y. Development and external validation of models to improve prediction
+   of osteoporosis in elderly women: interpretable machine learning. *Front Endocrinol*.
+   2026;16:1719698. doi:10.3389/fendo.2025.1719698
+7. Wang J, Shi Y, Chen S, Leng Z, Shang G, Shang C, et al. A nomogram with online dynamic calculator
+   for predicting osteoporosis: development and validation based on NHANES. *BMC Musculoskelet
+   Disord*. 2026;27(1):565. doi:10.1186/s12891-026-09920-9
+8. Huang X, Gan Y, Guo X, Li Y, Wang L, Qin J, et al. Performance of clinical prediction models for
+   identifying postmenopausal osteoporosis: a systematic review and meta-analysis. *BMC Musculoskelet
+   Disord*. 2026;27(1):77. doi:10.1186/s12891-025-09389-y
+9. Sun Q, Yin X, Yu W, Zhao N, Chen L, Tang S, et al. Machine learning-based screening model for
+   osteoporosis in Chinese postmenopausal women: a nationwide study with prospective fracture
+   validation. *Osteoporos Int*. Published online 27 August 2026. doi:10.1007/s00198-026-08185-1
+10. Yang Q, Cheng H, Qin J, Loke AY, Ngai FW, Chong KC, et al. A machine learning-based preclinical
+    osteoporosis screening tool (POST): model development and validation study. *JMIR Aging*.
+    2023;6:e46791. doi:10.2196/46791
+11. Zhang Y, Li S, Mai P, Su Q, Gao M, Zeng K, et al. An online non-radiographic osteoporosis
+    prediction calculator constructed using interpretable machine learning. *BioData Mining*.
+    2026;19:11. doi:10.1186/s13040-026-00520-w
 12. Christodoulou E, et al. A systematic review shows no performance benefit of machine learning over
     logistic regression for clinical prediction models. *J Clin Epidemiol*. 2019.
 13. Riley RD, et al. Calculating the sample size required for developing a clinical prediction model.
@@ -509,6 +518,3 @@ to refer for DXA.
     1998.
 16. Geusens P, et al. Performance of risk indices for identifying low bone density in postmenopausal
     women. *Mayo Clin Proc*. 2002.
-
-*Titles for references 5–11 are paraphrased from `literature_synopsis_2022_2026.md`. Check the exact
-titles, volumes and pages against the originals before circulation.*
