@@ -1,17 +1,9 @@
 # Machine-Learning Identification of Low Bone Mineral Density from Primary-Care-Available Information in Postmenopausal Women Aged 50–65: A Cross-Sectional NHANES Study
 
-**Draft** · Prepared 31 October 2026, revised 8 November 2026 (temporal validation added) · Author: [student name] · Clinical adviser: [specialist name]
+**Draft manuscript** · 8 November 2026 · Author: [student name] · Clinical adviser: [specialist name]
 
-*Every figure in Sections 3.1–3.6 comes from `OsteoporosisML.py` (files in `outputs/`; Section 3.6
-from `temporal_validation.csv`, step 15). Section 5 describes planned work. Results in Section 5 that come from exploratory runs
-are labelled as exploratory.*
-
-> **Note on framing (remove before circulation).** This version presents the model as a detection
-> tool, in the style of Wu et al. 2023, Xu et al. 2024, Tang et al. 2026 and Wang J et al. 2026. The
-> OST result is kept as **one benchmark sentence** in the Results and one paragraph in the Discussion,
-> not as the research question. Don't delete it completely: reviewers in this field (Smets et al.,
-> JBMR 2021) expect a new tool to be compared with existing ones, and the specialist has already seen
-> the OST result.
+*Section 5 describes planned work. Results there marked "exploratory" come from preliminary analyses
+and are not final.*
 
 ---
 
