@@ -4,7 +4,7 @@ Answers the specialist's question on the detection manuscript: "how much weighta
 given to each individual risk factor?" Written for a clinical reader. Odds ratios,
 permutation importance and ablation results are read from the committed pipeline outputs;
 the worked examples (risk for a typical woman, kilogram equivalents) are computed here
-from the same 15-factor logistic regression on the same 1,111 women.
+from the same 15-factor logistic regression on the same 2,820 women of all races.
 
     python extra_reading/build_risk_factor_explainer.py
 
@@ -68,7 +68,7 @@ h2 = float((X['weight_kg'] / X['bmi']).median())          # height squared, m^2
 per_kg = b_bal['weight_kg'] + b_bal['bmi'] / h2             # weight with BMI moving too
 or_10kg_realistic = np.exp(10 * per_kg)
 kg_equiv = {c: abs(b_bal[c] * inc[c] / per_kg)
-            for c in ['age', 'any_prior_fracture', 'ever_used_estrogen', 'poverty_income_ratio']}
+            for c in ['age', 'any_prior_fracture', 'family_hx_osteoporosis', 'years_since_menopause']}
 
 ref = X.median().copy()
 for c in ['ever_used_estrogen', 'diabetes', 'ever_smoked', 'any_prior_fracture', 'steroid_use',
@@ -86,6 +86,14 @@ def risk(**changes):
 
 
 base = risk()
+prev = float(y.mean())
+sd_wt = float(X['weight_kg'].std())
+pct_fx = float(df['any_prior_fracture'].mean())
+pct_fam = float(df['family_hx_osteoporosis'].mean())
+pir_mean = float(df['poverty_income_ratio'].mean())
+r_age_ysm = float(X['age'].corr(X['years_since_menopause']))
+r_wt_bmi = float(X['weight_kg'].corr(X['bmi']))
+height = float(np.sqrt(h2))
 pct = lambda p: f'{100 * p:.0f}%'                       # noqa: E731
 pp = lambda p: f'{100 * (p - base):+.0f} points'.replace('-', '−')  # noqa: E731
 neg = lambda s: s.replace('-', '−')                    # noqa: E731
@@ -204,7 +212,7 @@ doc.add_paragraph('How Much Does Each Risk Factor Count?', style='Title')
 para('A plain-language guide to the statistics in the draft manuscript '
      '"Machine-Learning Identification of Low Bone Mineral Density from Primary-Care-Available '
      'Information in Postmenopausal Women Aged 50–65"', italic=True, color=MUTED, after=2)
-para('All results are for the 1,111 postmenopausal women in the study and the outcome '
+para('All results are for the 2,820 postmenopausal women of all races in the study and the outcome '
      '"osteopenia or worse" (lowest hip T-score ≤ −1.0), unless stated otherwise.',
      italic=True, color=MUTED, size=10)
 
@@ -219,9 +227,14 @@ keep2 = block[block['Test'].str.startswith('KEEP only age + weight')].iloc[0]
 boxed('The short answer', [
     f"**Body weight carries most of the weight.** Each extra 10 kg roughly halves the odds of "
     f"osteopenia or worse (odds ratio {wt_or}).",
-    "**Four other factors have a reliable, independent effect:** a prior fracture, never having "
-    "used estrogen, older age and lower household income.",
-    "**The other ten factors had no measurable independent effect** once those five were known.",
+    f"**Five other factors have a reliable, independent effect:** a prior fracture (odds ratio {fr_or}), "
+    "a family history of osteoporosis, older age, more years since menopause and, just, a higher "
+    "depression score.",
+    "**BMI also shows an odds ratio above 1, but that is a statistical leftover** of its close link "
+    "with weight (Section 6), not a real risk.",
+    "**The other eight factors had no measurable independent effect** once those were known. Estrogen "
+    "use and income, which looked protective in the earlier White-only analysis, have no reliable "
+    "effect once women of all races are included.",
     f"**Body size is nearly the whole model.** Removing weight and BMI drops the model's accuracy "
     f"(AUC) from {body['Full panel AUC']:.3f} to {body['Reduced AUC']:.3f}. A model with only age "
     f"and weight scores {keep2['Reduced AUC']:.3f}.",
@@ -247,20 +260,19 @@ para("**Table 1. Adjusted odds ratios for osteopenia or worse** (all 15 factors 
      after=3)
 labels = {
     'weight_kg': ('Body weight', 'per 10 kg more', 'Each extra 10 kg roughly halves the odds'),
-    'any_prior_fracture': ('Prior fracture', 'yes vs no', 'About 1.8 times the odds'),
-    'ever_used_estrogen': ('Ever used estrogen', 'yes vs no', 'About 40% lower odds'),
-    'age': ('Age', 'per 5 years older', 'About 27% higher odds per 5 years'),
-    'poverty_income_ratio': ('Household income*', 'per 1 unit higher',
-                             'About 10% lower odds per unit'),
-    'steroid_use': ('Oral steroid use', 'yes vs no', 'Possible increase; interval just includes 1'),
+    'any_prior_fracture': ('Prior fracture', 'yes vs no', 'About twice the odds'),
+    'family_hx_osteoporosis': ('Family history of osteoporosis', 'yes vs no', 'About 1.4 times the odds'),
+    'age': ('Age', 'per 5 years older', 'About 22% higher odds per 5 years'),
+    'years_since_menopause': ('Years since menopause', 'per 5 years', 'About 7% higher odds per 5 years'),
+    'phq9_score': ('Depression score (PHQ-9)', 'per 5 points', 'About 10% higher odds; interval just reaches 1'),
+    'bmi': ('BMI', 'per 5 kg/m²', 'Statistical leftover of weight, not a real risk (Section 6)'),
     'parental_hip_fracture': ('Parental hip fracture', 'yes vs no', 'No reliable effect'),
-    'family_hx_osteoporosis': ('Family history of osteoporosis', 'yes vs no', 'No reliable effect'),
-    'bmi': ('BMI', 'per 5 kg/m²', 'No effect once weight is known (Section 5)'),
-    'phq9_score': ('Depression score (PHQ-9)', 'per 5 points', 'No reliable effect'),
+    'ever_used_estrogen': ('Ever used estrogen', 'yes vs no', 'No reliable effect (was protective in White-only data)'),
+    'poverty_income_ratio': ('Household income*', 'per 1 unit higher', 'No effect (was protective in White-only data)'),
+    'steroid_use': ('Oral steroid use', 'yes vs no', 'No reliable effect'),
     'ever_smoked': ('Ever smoked', 'yes vs no', 'No reliable effect'),
-    'years_since_menopause': ('Years since menopause', 'per 5 years', 'No reliable effect'),
     'sleep_hrs': ('Sleep', 'per 1 hour more', 'No reliable effect'),
-    'diabetes': ('Diabetes', 'yes vs no', 'No reliable effect'),
+    'diabetes': ('Diabetes', 'yes vs no', 'No reliable effect; interval just includes 1'),
     'alcohol_3plus': ('Alcohol, 3+ drinks/day', 'vs fewer than 3', 'No reliable effect'),
     'alcohol_zero': ('Alcohol, none', 'vs fewer than 3', 'No reliable effect'),
 }
@@ -279,7 +291,7 @@ para(f"Bold, unshaded rows: the {n_rel} factors whose confidence interval exclud
      "factors with no reliable independent effect. Their point estimates shouldn't be interpreted.",
      size=9.5, color=MUTED, after=2)
 para("*Household income is the NHANES poverty-income ratio: family income divided by the federal "
-     "poverty line (1 = at the poverty line; the study average was 3.2).", size=9.5, color=MUTED)
+     f"poverty line (1 = at the poverty line; the study average was {pir_mean:.1f}).", size=9.5, color=MUTED)
 import matplotlib  # noqa: E402
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt  # noqa: E402
@@ -329,47 +341,49 @@ para("**Table 2. Each reliable factor expressed as an equivalent change in body 
 table(['A woman who…', 'has the same added risk as being…'], [
     ['is 5 years older', f"about {kg_equiv['age']:.0f} kg lighter"],
     ['has had a prior fracture', f"about {kg_equiv['any_prior_fracture']:.0f} kg lighter"],
-    ['has never used estrogen (vs has used it)', f"about {kg_equiv['ever_used_estrogen']:.0f} kg lighter"],
-    ['has a household income 1 unit lower', f"about {kg_equiv['poverty_income_ratio']:.0f} kg lighter"],
+    ['has a family history of osteoporosis', f"about {kg_equiv['family_hx_osteoporosis']:.0f} kg lighter"],
+    ['is 5 years further past menopause', f"about {kg_equiv['years_since_menopause']:.0f} kg lighter"],
 ], [3.3, 3.3])
 para(f"These figures let BMI change along with weight, as it would for a woman of average height "
-     f"(1.63 m). On that basis, 10 kg more weight gives an odds ratio of {or_10kg_realistic:.2f}, "
+     f"({height:.2f} m). On that basis, 10 kg more weight gives an odds ratio of {or_10kg_realistic:.2f}, "
      f"slightly weaker than the {wt_or} in Table 1, which holds BMI fixed.",
      size=9.5, color=MUTED)
 
 doc.add_heading('4. What the weights mean for an individual woman', level=1)
-para(f"Start with a typical woman from the study: **59 years old, 74 kg, 1.63 m (BMI 28), 10 years "
+para(f"Start with a typical woman from the study: **{ref['age']:.0f} years old, {ref['weight_kg']:.0f} kg, "
+     f"{height:.2f} m (BMI {ref['bmi']:.0f}), {ref['years_since_menopause']:.0f} years "
      f"since menopause, never used estrogen, no prior fracture, no steroid use, no family history, "
      f"never smoked, fewer than 3 drinks a day, average income.** The model puts her risk of "
-     f"osteopenia or worse at **{pct(base)}**. That is high because 58% of the women in the study "
+     f"osteopenia or worse at **{pct(base)}**. That is high because {pct(prev)} of the women in the study "
      f"had osteopenia or worse.")
 para("**Table 3. How her predicted risk changes when one thing about her changes**", after=3)
 r_light, r_heavy = risk(weight_kg=ref['weight_kg'] - 10), risk(weight_kg=ref['weight_kg'] + 10)
 r_old = risk(age=ref['age'] + 5)
 r_fx = risk(any_prior_fracture=1.0)
-r_es = risk(ever_used_estrogen=1.0)
-r_inc = risk(poverty_income_ratio=ref['poverty_income_ratio'] - 1)
+r_fam = risk(family_hx_osteoporosis=1.0)
+r_ysm = risk(years_since_menopause=ref['years_since_menopause'] + 5)
 table(['If she…', 'Predicted risk', 'Change'], [
     ['is as described (starting point)', f'**{pct(base)}**', '—'],
-    ['weighs 10 kg less (64 kg)', pct(r_light), pp(r_light)],
-    ['weighs 10 kg more (84 kg)', pct(r_heavy), pp(r_heavy)],
+    [f"weighs 10 kg less ({ref['weight_kg'] - 10:.0f} kg)", pct(r_light), pp(r_light)],
+    [f"weighs 10 kg more ({ref['weight_kg'] + 10:.0f} kg)", pct(r_heavy), pp(r_heavy)],
     ['has had a prior fracture', pct(r_fx), pp(r_fx)],
-    ['has used estrogen', pct(r_es), pp(r_es)],
-    ['is 5 years older (64)', pct(r_old), pp(r_old)],
-    ['has a household income 1 unit lower', pct(r_inc), pp(r_inc)],
+    ['has a family history of osteoporosis', pct(r_fam), pp(r_fam)],
+    [f"is 5 years older ({ref['age'] + 5:.0f})", pct(r_old), pp(r_old)],
+    ['is 5 years further past menopause', pct(r_ysm), pp(r_ysm)],
 ], [3.6, 1.4, 1.6], key_rows=[0])
 para("**Body weight across its usual range** (everything else as above):", after=3)
 ws = [55, 65, 75, 85, 95]
 table(['Weight'] + [f'{w} kg' for w in ws],
       [['Predicted risk'] + [pct(risk(weight_kg=float(w))) for w in ws]],
       [1.6] + [1.0] * len(ws))
-hi = risk(weight_kg=60.0, age=63.0, any_prior_fracture=1.0)
-lo = risk(weight_kg=95.0, age=54.0, ever_used_estrogen=1.0)
-para(f"**Two contrasting women.** A 63-year-old who weighs 60 kg, has had a fracture and never used "
-     f"estrogen: **{pct(hi)}**. A 54-year-old who weighs 95 kg and has used estrogen: **{pct(lo)}**.")
+hi = risk(weight_kg=60.0, age=63.0, any_prior_fracture=1.0, family_hx_osteoporosis=1.0)
+lo = risk(weight_kg=95.0, age=54.0)
+para(f"**Two contrasting women.** A 63-year-old who weighs 60 kg, has had a fracture and has a family "
+     f"history of osteoporosis: **{pct(hi)}**. A 54-year-old who weighs 95 kg with neither: **{pct(lo)}**.")
 para("Weight moves every woman's prediction, because it varies widely from woman to woman "
-     "(standard deviation 17 kg). A prior fracture or estrogen use changes the risk a lot, but only "
-     "for the women who have them: 16% had a prior fracture and 44% had used estrogen.",
+     f"(standard deviation {sd_wt:.0f} kg). A prior fracture or a family history changes the risk a lot, "
+     f"but only for the women who have them: {pct(pct_fx)} had a prior fracture and {pct(pct_fam)} had a "
+     "family history of osteoporosis.",
      after=2)
 
 doc.add_heading('5. How much the predictions depend on each factor', level=1)
@@ -387,8 +401,8 @@ para("**Table 4. AUC lost when each factor is scrambled or left out** (largest f
 names = {k: v[0] for k, v in labels.items()}
 names['alcohol_cat'] = 'Alcohol (both categories)'
 perm = clin['dAUC (LR)']
-show = ['weight_kg', 'age', 'ever_used_estrogen', 'any_prior_fracture', 'poverty_income_ratio',
-        'steroid_use', 'years_since_menopause', 'sleep_hrs']
+show = ['weight_kg', 'any_prior_fracture', 'age', 'family_hx_osteoporosis', 'bmi',
+        'phq9_score', 'years_since_menopause', 'parental_hip_fracture']
 rows = []
 for f in show:
     d = drop1.loc[f]
@@ -396,20 +410,21 @@ for f in show:
     rows.append([names[f], f"{perm[f]:.3f}",
                  neg(f"{d['dAUC primary']:+.3f} {d['95% CI'].replace('[', '(').replace(']', ')')}")
                  + (' *' if sig else '')])
-rows.append(['All other factors', 'under 0.002 each', 'under 0.001 each'])
+others = perm.drop(show).abs().max()
+rows.append(['All other factors', f"under {max(others, 0.001):.3f} each", 'about 0.001 or less each'])
 table(['Risk factor', 'Scramble test: AUC lost', 'Leave-out test: AUC lost (95% CI)'], rows,
       [2.4, 1.9, 2.4], key_rows=[0])
-para("* The only factor whose loss is statistically significant after correcting for testing 15 "
-     "factors (Holm correction).", size=9.5, color=MUTED, after=2)
+para("* Statistically significant after correcting for testing 15 factors (Holm correction).",
+     size=9.5, color=MUTED, after=2)
 para(f"Scrambling weight drops the AUC by {perm['weight_kg']:.2f}, from about 0.75 to near a coin "
      f"toss. No other factor costs more than {perm.drop('weight_kg').max():.2f}. In the leave-out "
      f"test, losses are mostly smaller, because the remaining factors partly make up for the one "
-     f"left out. For example, age and years since menopause are correlated (r = 0.41).")
+     f"left out. For example, age and years since menopause are correlated (r = {r_age_ysm:.2f}).")
 
 para("**Table 5. Removing whole groups of factors at once**", after=3)
 nice = {
     'drop body size (bmi + weight_kg)': 'Remove weight and BMI',
-    'drop all menopause/hormone vars': 'Remove menopause and estrogen factors',
+    'drop all menopause/hormone vars': 'Remove years since menopause and estrogen use',
     'drop all lifestyle vars': 'Remove smoking and alcohol',
     'drop all history/family vars': 'Remove prior fracture, steroid use, parental hip fracture and family history',
     'KEEP only age + weight (OST inputs)': 'Keep only age and weight',
@@ -424,35 +439,43 @@ for _, r in block.iterrows():
 table(['Model', 'AUC', 'Change vs full model (95% CI)'], rows, [3.3, 1.0, 2.3], key_rows=[0, 1])
 para("Note: the change is shown as the reduced model minus the full model, so a negative number "
      "is a loss.", size=9.5, color=MUTED, after=2)
-para("**Only removing body size makes a real difference.** Removing any other group, all at once, "
-     "changes the AUC by less than 0.01. Age and weight alone, the two inputs of the Osteoporosis "
-     "Self-Assessment Tool (OST), score within 0.02 of the full model.")
+hist = block[block['Test'].str.startswith('drop all history')].iloc[0]
+para("**Only removing body size makes a large difference.** Removing the fracture and family-history "
+     f"group costs a small but measurable {hist['Delta AUC']:.3f}; removing the menopause or lifestyle "
+     "groups costs nothing. Age and weight alone, the two inputs of the Osteoporosis "
+     f"Self-Assessment Tool (OST), score {keep2['Reduced AUC']:.3f}, within 0.01 of the full model.")
 
-doc.add_heading('6. Why BMI shows no weight of its own', level=1)
-para("BMI and body weight are almost the same measurement in this group: they correlate at 0.94. "
-     "When both are in the model, weight takes the credit and BMI's own odds ratio falls to about 1. "
-     "This doesn't mean body size is unimportant. Removing **both** together is what costs the "
+doc.add_heading("6. Why BMI's odds ratio is misleading", level=1)
+keepb = block[block['Test'].str.startswith('KEEP only age + bmi')].iloc[0]
+bmi_or, bmi_ci = fmt_or('bmi')
+para(f"BMI and body weight are almost the same measurement in this group: they correlate at {r_wt_bmi:.2f}. "
+     "When both are in the model, weight takes the credit. What is left for BMI is a small "
+     f"correction that comes out as an odds ratio above 1 ({bmi_or}, {bmi_ci}), as if a higher BMI "
+     "raised risk. That is a statistical leftover of the two being so closely linked, not a real effect. "
+     "Body size is still very important: removing **both** together is what costs the "
      f"model its accuracy (AUC {body['Full panel AUC']:.3f} to {body['Reduced AUC']:.3f}). A model "
-     f"built on age and BMI instead of age and weight was a little weaker (0.718 vs 0.739). So "
-     "measured weight is the better single input.")
+     f"built on age and BMI instead of age and weight was weaker ({keepb['Reduced AUC']:.3f} vs "
+     f"{keep2['Reduced AUC']:.3f}). So measured weight is the better single input.")
 
 doc.add_heading('7. Osteoporosis (T-score ≤ −2.5)', level=1)
 ost = verdict[verdict['Target'].str.startswith('Osteoporosis')].iloc[0]
-para(f"The tables above are for osteopenia or worse (645 women). Only 76 women had osteoporosis. "
-     f"That is about 5 cases per factor, against the usual minimum of 10, which is too few to "
-     f"estimate 15 separate weights reliably, so we don't report them. The model still ranks women "
+n_op = int((df['t_score'] <= -2.5).sum())
+para(f"The tables above are for osteopenia or worse ({int(y.sum()):,} women). Only {n_op} women had "
+     f"osteoporosis. That is about {n_op / 16:.0f} cases per model column, just under the usual minimum "
+     f"of 10, so we don't report separate weights for it. The model ranks women "
      f"well for osteoporosis (AUC {ost['Nested AUC']:.3f}, against {ost['Comparator AUC']:.3f} for "
-     f"OST, which uses only age and weight).")
+     f"OST, which uses only age and weight): a small but statistically detectable gain.")
 
 doc.add_heading('8. What this means in practice', level=1)
 bullet("A clinic can capture most of the model's information with **a scale and a date of birth**. "
-       "A prior fracture and estrogen history are worth asking about too.")
-bullet("Adding the remaining questions (family history, smoking, alcohol, sleep, mood, diabetes) "
+       "A prior fracture and a family history of osteoporosis are worth asking about too.")
+bullet("Adding the remaining questions (estrogen use, income, steroids, smoking, alcohol, sleep, diabetes) "
        "didn't make the model better at picking out women with low bone density in this data. "
        "Several of them are still recognised risk factors for fracture, which this study didn't "
        "measure.")
-bullet("These are associations in a cross-sectional survey of non-Hispanic White women aged "
-       "50–65. They describe who has low bone density now, not what causes it.")
+bullet("These are associations in a cross-sectional survey of postmenopausal women of all races "
+       "aged 50–65. They describe who has low bone density now, not what causes it. Race was not one "
+       "of the factors.")
 
 doc.add_heading('Glossary', level=1)
 for term, text in [
