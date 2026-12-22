@@ -1,0 +1,6 @@
+Target,auc,train_auc,oob_auc,oob_note,sens,spec,tn,fp,fn,tp,Model
+Osteoporosis (T<=-2.5),0.833659561322212,0.8591357509244899,,n/a (not a bagged ensemble),0.7777777777777778,0.7538152610441767,1877,613,28,98,Logistic Regression (L2)
+Osteoporosis (T<=-2.5),0.8310194624652457,0.854044405344149,,n/a (not a bagged ensemble),0.7698412698412699,0.7522088353413655,1873,617,29,97,Elastic Net Logistic Regression
+Osteoporosis (T<=-2.5),0.8149091751621873,1.0,,withheld: only 2% of class 1 rows are ever out-of-bag (class_weight oversamples them),0.20634920634920634,0.9847389558232932,2452,38,100,26,Random Forest
+Osteoporosis (T<=-2.5),0.8159548965091133,0.9228796870650922,,n/a (not a bagged ensemble),0.6428571428571429,0.8208835341365461,2044,446,45,81,LightGBM (Aggressive Reg)
+Osteoporosis (T<=-2.5),0.8103181958603646,0.9706094079287446,,n/a (not a bagged ensemble),0.6031746031746031,0.8726907630522088,2173,317,50,76,XGBoost (Aggressive Reg)

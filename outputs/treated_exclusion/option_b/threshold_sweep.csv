@@ -1,0 +1,7 @@
+Model,AUC,Probability Cutoff,Sensitivity,DXAs ordered,Cases found,Missed,PPV,Scans per case
+"Random forest, sigmoid-calibrated",0.739,0.50,65.9%,1262,856,443,67.8%,1.47
+"Random forest, sigmoid-calibrated",0.739,0.40,80.6%,1712,1047,252,61.2%,1.64
+"Random forest, sigmoid-calibrated",0.739,0.35,87.0%,1930,1130,169,58.5%,1.71
+"Random forest, sigmoid-calibrated",0.739,0.30,92.1%,2133,1197,102,56.1%,1.78
+"Random forest, sigmoid-calibrated",0.739,0.25,95.4%,2301,1239,60,53.8%,1.86
+"Random forest, sigmoid-calibrated",0.739,scan all,100.0%,2616,1299,0,49.7%,2.01

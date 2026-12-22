@@ -1,0 +1,12 @@
+Arm,Target,n,Events,Variables added,Primary model,Base AUC,Arm AUC,Delta AUC,95% CI,p (one-sided),Verdict
+C: vitamin D + calcium intake,T<=-1.0,2107,1032,"total_calcium_mg, total_vitd_mcg",Ridge -> t_score,0.752,0.751,-0.0,"[-0.001, +0.000]",0.82,No detectable gain
+D: serum 25(OH)D,T<=-1.0,2078,1022,serum_vitd_nmol,Ridge -> t_score,0.745,0.745,-0.0,"[-0.001, +0.001]",0.756,No detectable gain
+E: rheumatoid arthritis,T<=-1.0,2139,1064,rheumatoid_arthritis,LightGBM -> t_score,0.745,0.745,0.0,"[+0.000, +0.000]",1.0,No detectable gain
+F: PHQ-9 >= 10 (substitution),T<=-1.0,2460,1195,phq9_ge10,Ridge -> t_score,0.752,0.752,-0.0,"[-0.003, +0.002]",0.536,No detectable gain
+I: physical activity (MET + sedentary),T<=-1.0,2150,1056,"met_min_week, sedentary_min_day",LightGBM -> t_score,0.751,0.753,0.002,"[-0.001, +0.006]",0.128,No detectable gain
+I2: moderate + vigorous min/week + sitting,T<=-1.0,2150,1056,"moderate_min_wk, vigorous_min_wk, sedentary_min_day",LightGBM -> t_score,0.751,0.753,0.002,"[-0.002, +0.006]",0.22,No detectable gain
+J: sleep in five bands (substitution),T<=-1.0,2454,1196,sleep_bands,LightGBM -> t_score,0.753,0.753,0.0,"[-0.002, +0.002]",0.51,No detectable gain
+G1: borderline coded as diabetic,T<=-1.0,2465,1199,diabetes recoded,Ridge -> t_score,0.751,0.751,-0.001,n/a,,Sensitivity only
+G2: diabetes dropped entirely,T<=-1.0,2465,1199,diabetes recoded,Ridge -> t_score,0.751,0.75,-0.001,n/a,,Sensitivity only
+H1: femoral neck only,T<=-1.0 at this site,2465,1152,none (outcome respecified),Ridge -> t_score,0.751,0.749,,"n/a (different outcome, not comparable)",,Sensitivity only
+H2: total hip only,T<=-1.0 at this site,2464,759,none (outcome respecified),Ridge -> t_score,0.751,0.771,,"n/a (different outcome, not comparable)",,Sensitivity only

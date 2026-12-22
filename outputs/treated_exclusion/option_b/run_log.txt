@@ -1,0 +1,462 @@
+
+==============================================================================
+  STEP 5: DIETARY SUPPLEMENT TOTALS (DSQTOT)
+==============================================================================
+  2007_2008: 10,149 respondents in a supplement file
+  2009_2010: 10,537 respondents in a supplement file
+  2013_2014: 10,175 respondents in a supplement file
+  2017_2020: 15,560 respondents in a supplement file
+  NOTE: 2005_2006 has no DSQTOT release, so supplement intake is unobserved — not zero — for that cycle.
+
+==============================================================================
+  STEP 5b: DAY-2 DIETARY RECALL (DR2TOT)
+==============================================================================
+  2005_2006: 9,950 day-2 recalls  (no DR2TVD in this release)
+  2007_2008: 9,762 day-2 recalls
+  2009_2010: 10,253 day-2 recalls
+  2013_2014: 9,813 day-2 recalls
+  2017_2020: 14,300 day-2 recalls
+
+==============================================================================
+  STEP 1: LOAD AND DECODE NHANES CYCLES
+==============================================================================
+  2005_2006: 10,348 respondents, 52 decoded columns
+  2007_2008: 10,149 respondents, 70 decoded columns
+  2009_2010: 10,537 respondents, 70 decoded columns
+  2013_2014: 10,175 respondents, 71 decoded columns
+  2017_2020: 15,560 respondents, 63 decoded columns
+  TOTAL   : 56,769 respondents across 5 cycles
+
+==============================================================================
+  STEP 2: COHORT FILTERS
+==============================================================================
+  respondents                   56,769
+  female                        28,644
+  all races                     28,644
+  aged 50-65                     4,317
+  femoral-neck DXA result        3,318
+
+==============================================================================
+  STEP 2b: DUPLICATE-RESPONDENT AUDIT
+==============================================================================
+  rows with a complete physical fingerprint : 3,306
+  rows sharing a fingerprint with another   : 0
+  OK — no respondent appears twice.
+
+==============================================================================
+  STEP 3: T-SCORES AND OUTCOME LABELS
+==============================================================================
+  mean T-score -0.896   median age 58
+  T <= -1.0: 1,627   T <= -2.5: 166
+
+==============================================================================
+  STEP 4: MENOPAUSE GATE
+==============================================================================
+  postmenopausal (kept)              2,820   mean T -0.963   median age 59
+  still cycling (excluded)             357   mean T -0.288   median age 52
+  status undeterminable (excluded)     141   mean T -1.089   median age 57
+
+  analysis cohort n = 2,820   T <= -1.0: 1,453 (51.5%)   T <= -2.5: 156 (5.5%)
+  by cycle: 2005_2006=337  2007_2008=539  2009_2010=525  2013_2014=547  2017_2020=872
+
+==============================================================================
+  WHAT-IF (b): EXCLUDE ONLY WOMEN TREATED FOR OSTEOPOROSIS
+==============================================================================
+  told osteoporosis           355
+  treated / prescribed med    204
+  either (excluded)           204
+  OSQ060 missing               12
+  excluded women: T<=-1.0 154  T<=-2.5 30  mean T -1.64
+  excluded by cycle: 2005_2006=30  2007_2008=54  2009_2010=42  2013_2014=34  2017_2020=44
+
+  NEW cohort n = 2,616   T<=-1.0: 1299 (49.7%)   T<=-2.5: 126 (4.8%)
+
+==============================================================================
+  STEP 6: MENOPAUSE VARIABLES
+==============================================================================
+  years_since_menopause coverage 2,556
+  NOTE age = age_at_menopause + years_since_menopause exactly, so age_at_menopause is descriptive only and never enters the feature set.
+  oestrogen ever-use 849 / never 1749 / unknown 18
+  duration recorded for 551 of 849 ever-users (65%), median 4.0 y. 2017_2020 records no duration quantity at all.
+
+==============================================================================
+  STEP 7: DERIVED VARIABLES
+==============================================================================
+  phq9_score coverage 2,611 of 2,616   median 2   mean 3.85   >= 10: 305 (11.7%)
+  sleep_hrs coverage 2,604   median 7.0
+  fingerprint matches 2017_2020 <-> 2017_2018 : 536
+  of those carrying a serum value             : 519
+  serum 25(OH)D coverage 1685 -> 2204  (missing 931 -> 412)
+  total_calcium_mg coverage 2,244   total_vitd_mcg 2,244
+  met_min_week coverage 2,299   median 600   max 47760   (2005_2006 has no GPAQ items: 0 observed)
+  alcohol_drinks_day coverage 2,238 (non-drinkers set to 0, not imputed)
+  wrote ..\..\Users\M099393\AppData\Local\Temp\claude\s\339484902727\scratchpad\tw_b\processed\analysis_cohort_postmenopausal.csv  (2,616 x 136)
+
+==============================================================================
+  STEP 8: ANALYSIS COHORTS AND POWER GATE
+==============================================================================
+  C0 base                      n 2,616   T<=-1.0 1299   T<=-2.5  126   16 columns / 15 variables
+    C0 base @ T<=-2.5                            events  126  predictors  16  EPP  7.88  UNDERPOWERED
+    C0 base @ T<=-1.0                            events 1299  predictors  16  EPP 81.19  OK
+  C1 + vitamin D intake        n 2,244   T<=-1.0 1123   T<=-2.5  102   18 columns / 17 variables
+    C1 + vitamin D intake @ T<=-2.5              events  102  predictors  18  EPP  5.67  UNDERPOWERED
+    C1 + vitamin D intake @ T<=-1.0              events 1121  predictors  18  EPP 62.28  OK
+  C2 + serum 25(OH)D           n 2,204   T<=-1.0 1107   T<=-2.5  107   17 columns / 16 variables
+    C2 + serum 25(OH)D @ T<=-2.5                 events  107  predictors  17  EPP  6.29  UNDERPOWERED
+    C2 + serum 25(OH)D @ T<=-1.0                 events 1097  predictors  17  EPP 64.53  OK
+  C3 + both vitamin D          n 1,849   T<=-1.0  938   T<=-2.5   85   19 columns / 18 variables
+    C3 + both vitamin D @ T<=-2.5                events   85  predictors  19  EPP  4.47  UNDERPOWERED
+    C3 + both vitamin D @ T<=-1.0                events  911  predictors  19  EPP 47.95  OK
+  C4 + rheumatoid arthritis    n 2,272   T<=-1.0 1151   T<=-2.5  114   17 columns / 16 variables
+    C4 + rheumatoid arthritis @ T<=-2.5          events  114  predictors  17  EPP  6.71  UNDERPOWERED
+    C4 + rheumatoid arthritis @ T<=-1.0          events 1121  predictors  17  EPP 65.94  OK
+  C5 + physical activity       n 2,289   T<=-1.0 1148   T<=-2.5  107   18 columns / 17 variables
+    C5 + physical activity @ T<=-2.5             events  107  predictors  18  EPP  5.94  UNDERPOWERED
+    C5 + physical activity @ T<=-1.0             events 1141  predictors  18  EPP 63.39  OK
+
+  At T <= -1.0 the minority class is the NON-events, so that is what the
+  events-per-predictor count uses. At T <= -2.5 every cohort is below the
+  conventional floor of 10, which is stated here in advance rather than
+  discovered afterwards when the nested estimate collapses.
+  [METHODS   ] power_gate.csv
+
+==============================================================================
+  STEP 8b: TABLE 1 — COHORT DESCRIPTION BY BONE STATUS
+==============================================================================
+              Variable Missing % Normal (T > -1.0) Low bone mass (-2.5 < T <= -1.0) Osteoporosis (T <= -2.5)         All
+                     n                       1,317                            1,173                      126       2,616
+                   age       0.0        57.8 (4.4)                       58.5 (4.3)               59.6 (4.0)  58.2 (4.4)
+                   bmi       0.3        32.0 (6.3)                       27.7 (5.5)               23.8 (4.5)  29.7 (6.4)
+             weight_kg       0.2       83.8 (17.7)                      70.3 (14.4)              59.1 (11.8) 76.5 (17.8)
+ years_since_menopause       2.3        11.5 (8.4)                       12.3 (8.2)               14.9 (9.4)  12.0 (8.4)
+    ever_used_estrogen       0.7             32.7%                            33.7%                    23.2%       32.7%
+              diabetes       0.0             19.4%                            14.2%                    10.3%       16.6%
+           ever_smoked       0.0             39.7%                            40.7%                    55.6%       40.9%
+          alcohol_zero      14.4             27.4%                            28.8%                    45.3%       28.8%
+         alcohol_3plus      14.4             12.5%                            11.9%                    11.6%       12.2%
+    any_prior_fracture       0.1              8.4%                            11.8%                    19.8%       10.4%
+           steroid_use       0.6              7.0%                             7.5%                     6.4%        7.2%
+  poverty_income_ratio       9.8         2.8 (1.7)                        2.8 (1.7)                2.2 (1.5)   2.8 (1.7)
+ parental_hip_fracture       5.4              9.8%                            12.3%                    10.2%       11.0%
+family_hx_osteoporosis       4.8             15.7%                            20.7%                    21.8%       18.2%
+            phq9_score       0.2         3.9 (4.7)                        3.8 (4.8)                4.5 (5.9)   3.8 (4.8)
+             sleep_hrs       0.5         7.0 (1.5)                        7.0 (1.5)                7.1 (1.8)   7.0 (1.5)
+  Continuous variables as mean (SD); binary variables as percent positive.
+  [PRESENT   ] table_one.csv
+
+==============================================================================
+  STEP 8c: TABLE 1 IN THE SPECIALIST'S CATEGORIES
+==============================================================================
+                   Variable          Category Normal (T > -1.0) Low bone mass (-2.5 < T <= -1.0) Osteoporosis (T <= -2.5)           All
+                 BMI, kg/m2             <18.5            3 (0%)                          18 (2%)                  10 (8%)       31 (1%)
+                 BMI, kg/m2         18.5-24.9         142 (11%)                        381 (33%)                 75 (60%)     598 (23%)
+                 BMI, kg/m2         25.0-29.9         390 (30%)                        424 (36%)                 29 (23%)     843 (32%)
+                 BMI, kg/m2         30.0-34.9         406 (31%)                        231 (20%)                   9 (7%)     646 (25%)
+                 BMI, kg/m2         35.0-39.9         218 (17%)                          80 (7%)                   2 (2%)     300 (11%)
+                 BMI, kg/m2              >=40         155 (12%)                          36 (3%)                   0 (0%)      191 (7%)
+                 BMI, kg/m2           missing                 3                                3                        1             7
+     Calcium intake, mg/day              <600         289 (26%)                        255 (25%)                 34 (33%)     578 (26%)
+     Calcium intake, mg/day           600-999         393 (35%)                        335 (33%)                 25 (25%)     753 (34%)
+     Calcium intake, mg/day       1,000-1,199         112 (10%)                        115 (11%)                 17 (17%)     244 (11%)
+     Calcium intake, mg/day           >=1,200         327 (29%)                        316 (31%)                 26 (25%)     669 (30%)
+     Calcium intake, mg/day           missing               196                              152                       24           372
+       Poverty income ratio                <1         199 (17%)                        202 (19%)                 26 (24%)     427 (18%)
+       Poverty income ratio           1 to <3         453 (38%)                        372 (35%)                 52 (49%)     877 (37%)
+       Poverty income ratio               >=3         539 (45%)                        487 (46%)                 29 (27%)   1,055 (45%)
+       Poverty income ratio           missing               126                              112                       19           257
+         Sleep, hours/night             <=5 h         184 (14%)                        164 (14%)                 18 (14%)     366 (14%)
+         Sleep, hours/night               6 h         303 (23%)                        227 (19%)                 30 (24%)     560 (22%)
+         Sleep, hours/night 7-8 h (reference)         698 (53%)                        655 (56%)                 57 (46%)   1,410 (54%)
+         Sleep, hours/night               9 h           89 (7%)                          80 (7%)                   8 (6%)      177 (7%)
+         Sleep, hours/night            >=10 h           35 (3%)                          44 (4%)                 12 (10%)       91 (3%)
+         Sleep, hours/night           missing                 8                                3                        1            12
+Current alcohol, drinks/day              zero         314 (27%)                        287 (29%)                 43 (45%)     644 (29%)
+Current alcohol, drinks/day                <3         689 (60%)                        591 (59%)                 41 (43%)   1,321 (59%)
+Current alcohol, drinks/day         3 or more         143 (12%)                        119 (12%)                 11 (12%)     273 (12%)
+Current alcohol, drinks/day           missing               171                              176                       31           378
+   Vitamin D intake, IU/day      median (IQR)     252 (102-872)                    271 (106-882)             207 (60-987) 260 (102-882)
+  [PRESENT   ] table_one_categories.csv
+
+==============================================================================
+  DIAGNOSTIC: COEFFICIENT SANITY CHECK — T<=-1.0
+==============================================================================
+             Predictor  Std coef Expected sign Observed sign Flag
+             weight_kg   -1.3132             -             -   ok
+                   bmi    0.2563             -             + SIGN
+    any_prior_fracture    0.2192             +             +   ok
+                   age    0.1688             +             +   ok
+family_hx_osteoporosis    0.1000             +             +   ok
+              diabetes   -0.0955           n/a             -   ok
+           ever_smoked    0.0880           n/a             +   ok
+            phq9_score    0.0875           n/a             +   ok
+ years_since_menopause    0.0835             +             +   ok
+         alcohol_3plus   -0.0599           n/a             -   ok
+    ever_used_estrogen   -0.0530             -             -   ok
+ parental_hip_fracture    0.0507             +             +   ok
+             sleep_hrs    0.0435           n/a             +   ok
+           steroid_use    0.0242             +             +   ok
+  poverty_income_ratio   -0.0179           n/a             -   ok
+          alcohol_zero    0.0141           n/a             +   ok
+
+  No coefficient exceeds |2.0|. No leak signature.
+  1 predictor(s) point the wrong way: bmi.
+    bmi                    strongest partner weight_kg (|r| 0.93, coef -1.313): partner absorbed the effect, so this is a residual with no clinical reading
+  State the ones that survive this rather than hide them — a backwards
+  vitamin D coefficient is reverse causation (low intake prompts
+  supplementation), not a bug.
+  This table is DIAGNOSTIC. Do not present it as a result.
+  [DIAGNOSTIC] coefficient_diagnostics.csv
+
+==============================================================================
+  STEP 9: MODEL LEADERBOARD — Osteopenia+ (T<=-1.0)
+==============================================================================
+  Logistic Regression (L2)           test 0.751  train 0.760
+  Elastic Net Logistic Regression    test 0.751  train 0.760
+  Random Forest                      test 0.734  train 1.000 | OOB 0.734
+  LightGBM (Aggressive Reg)          test 0.746  train 0.781
+  XGBoost (Aggressive Reg)           test 0.742  train 0.807
+  Train AUC is in-sample and inflated by design for the bagged forest, so OOB
+  is its honest in-sample figure. Do NOT rank models by the train/test gap.
+  [PRESENT   ] model_leaderboard_osteopenia.csv
+
+==============================================================================
+  STEP 12: NESTED CROSS-VALIDATION — Osteopenia+ (T<=-1.0)
+==============================================================================
+  model chosen per outer fold: ['Elastic Net Logistic Regression', 'Ridge -> t_score', 'Ridge -> t_score', 'Ridge -> t_score', 'Ridge -> t_score']
+  leaderboard best  Elastic Net Logistic Regression  AUC 0.751
+  nested estimate                    AUC 0.752   (optimism -0.001)
+  vs OST  0.2x(weight-age)    0.747   delta +0.005 [-0.003, +0.013]   not separable
+  vs Weight alone             0.743   delta +0.009 [-0.000, +0.018]   not separable
+
+  The advantage over OST spans zero at 1299 events. Report this as
+  not separable. Do NOT quote the leaderboard figure (0.751) as a result for this target.
+
+==============================================================================
+  STEP 9: MODEL LEADERBOARD — Osteoporosis (T<=-2.5)
+==============================================================================
+  Logistic Regression (L2)           test 0.834  train 0.859
+  Elastic Net Logistic Regression    test 0.831  train 0.854
+  Random Forest                      test 0.815  train 1.000 | OOB withheld: only 2% of class 1 rows are ever out-of-bag (class_weight oversamples them)
+  LightGBM (Aggressive Reg)          test 0.816  train 0.923
+  XGBoost (Aggressive Reg)           test 0.810  train 0.971
+  Train AUC is in-sample and inflated by design for the bagged forest, so OOB
+  is its honest in-sample figure. Do NOT rank models by the train/test gap.
+  [PRESENT   ] model_leaderboard_osteoporosis.csv
+
+==============================================================================
+  STEP 12: NESTED CROSS-VALIDATION — Osteoporosis (T<=-2.5)
+==============================================================================
+  model chosen per outer fold: ['Ridge -> t_score', 'Ridge -> t_score', 'Ridge -> t_score', 'Elastic Net Logistic Regression', 'Ridge -> t_score']
+  leaderboard best  Logistic Regression (L2)  AUC 0.834
+  nested estimate                    AUC 0.846   (optimism -0.013)
+  vs OST  0.2x(weight-age)    0.825   delta +0.021 [+0.004, +0.040]   BEATS
+  vs Weight alone             0.815   delta +0.031 [+0.010, +0.053]   BEATS
+  [PRESENT   ] nested_cv_verdict.csv
+
+==============================================================================
+  STEP 10: CLINICAL PREDICTOR TABLE — Osteopenia+ (T<=-1.0)
+==============================================================================
+  Adjusted odds ratios from penalised logistic regression, per clinically
+  meaningful unit, with stratified-bootstrap 95% CIs. Permutation importance
+  is mean AUC lost when the predictor is shuffled, measured out of fold.
+
+             Predictor           Unit   OR      95% CI  Direction dAUC (LR) dAUC (RF) Missing %
+             weight_kg      per 10 kg 0.48 (0.40-0.55) protective   +0.2661   +0.1710       0.2
+                   bmi    per 5 kg/m2 1.22 (1.02-1.52)       risk   +0.0068   +0.0152       0.3
+                   age    per 5 years 1.21 (1.08-1.36)       risk   +0.0043   +0.0049       0.0
+    any_prior_fracture      yes vs no 2.05 (1.54-2.87)       risk   +0.0089   +0.0033       0.1
+  poverty_income_ratio     per 1 unit 0.99 (0.94-1.05)         ns   -0.0004   +0.0031       9.8
+ parental_hip_fracture      yes vs no 1.18 (0.85-1.63)         ns   +0.0005   +0.0024       5.4
+family_hx_osteoporosis      yes vs no 1.30 (1.03-1.73)       risk   +0.0012   +0.0017       4.8
+            phq9_score   per 5 points 1.10 (1.00-1.20)         ns   +0.0011   +0.0013       0.2
+    ever_used_estrogen      yes vs no 0.89 (0.73-1.08)         ns   +0.0005   +0.0004       0.7
+              diabetes      yes vs no 0.77 (0.60-1.01)         ns   +0.0007   +0.0003       0.0
+         alcohol_3plus   3+ vs <3/day 0.82 (0.61-1.10)         ns   +0.0014   -0.0003      14.4
+           steroid_use      yes vs no 1.10 (0.75-1.56)         ns   -0.0004   -0.0004       0.6
+          alcohol_zero none vs <3/day 1.03 (0.86-1.30)         ns   -0.0017   -0.0006      14.4
+           ever_smoked      yes vs no 1.20 (1.00-1.47)         ns   -0.0003   -0.0021       0.0
+ years_since_menopause    per 5 years 1.05 (0.99-1.12)         ns   -0.0008   -0.0033       2.3
+             sleep_hrs     per 1 hour 1.03 (0.97-1.09)         ns   +0.0002   -0.0033       0.5
+
+  5 of 16 predictors have a 95% CI excluding OR = 1.
+  'ns' means the interval includes 1; do not interpret the point estimate.
+  [PRESENT   ] clinical_predictor_table.csv
+  [PRESENT   ] forest_plot_odds_ratios.png
+
+==============================================================================
+  STEP 11: VARIABLE ABLATION GRID — osteopenia
+==============================================================================
+  full-model AUCs: Logistic 0.750   Elastic 0.750   Random 0.733   LightGBM 0.744   XGBoost 0.741   Ridge->T 0.751   RF->T 0.742   LightGBM->T 0.747
+  primary model for the CI column: Ridge -> t_score (AUC 0.751)
+
+  age                      dAUC(primary) +0.0023  [-0.001, +0.005]  mean across models +0.0015
+  bmi                      dAUC(primary) +0.0006  [-0.000, +0.001]  mean across models +0.0011
+  weight_kg                dAUC(primary) +0.0256  [+0.017, +0.034]  mean across models +0.0272
+  years_since_menopause    dAUC(primary) -0.0010  [-0.003, +0.001]  mean across models -0.0007
+  ever_used_estrogen       dAUC(primary) -0.0002  [-0.002, +0.002]  mean across models +0.0000
+  diabetes                 dAUC(primary) -0.0002  [-0.003, +0.002]  mean across models -0.0006
+  ever_smoked              dAUC(primary) -0.0000  [-0.003, +0.003]  mean across models -0.0006
+  alcohol_cat              dAUC(primary) -0.0003  [-0.001, +0.001]  mean across models -0.0009
+  any_prior_fracture       dAUC(primary) +0.0047  [+0.001, +0.009]  mean across models +0.0042
+  steroid_use              dAUC(primary) -0.0000  [-0.001, +0.001]  mean across models -0.0003
+  poverty_income_ratio     dAUC(primary) -0.0003  [-0.001, +0.000]  mean across models +0.0000
+  parental_hip_fracture    dAUC(primary) +0.0005  [-0.001, +0.002]  mean across models +0.0007
+  family_hx_osteoporosis   dAUC(primary) +0.0005  [-0.001, +0.002]  mean across models +0.0007
+  phq9_score               dAUC(primary) -0.0004  [-0.004, +0.003]  mean across models -0.0000
+  sleep_hrs                dAUC(primary) +0.0002  [-0.001, +0.001]  mean across models +0.0000
+
+  Positive dAUC = the model is WORSE without the variable, i.e. it carries
+  signal the rest of the panel does not. Primary model: Ridge -> t_score.
+  [PRESENT   ] model_variable_ablation_osteopenia.csv
+
+==============================================================================
+  STEP 11b: BLOCK AND RESTRICTED-PANEL ABLATION — osteopenia
+==============================================================================
+  drop body size (bmi + weight_kg)       13 vars  AUC 0.572   delta +0.180 [+0.156, +0.206]   full panel wins
+  drop all menopause/hormone vars        13 vars  AUC 0.753   delta -0.001 [-0.004, +0.001]   no detectable difference
+  drop all lifestyle vars                13 vars  AUC 0.752   delta -0.001 [-0.004, +0.002]   no detectable difference
+  drop all history/family vars           11 vars  AUC 0.745   delta +0.007 [+0.002, +0.012]   full panel wins
+  KEEP only age + weight (OST inputs)     2 vars  AUC 0.747   delta +0.005 [-0.003, +0.012]   no detectable difference
+  KEEP only age + bmi                     2 vars  AUC 0.722   delta +0.030 [+0.018, +0.041]   full panel wins
+
+  The full 15-variable panel is NOT distinguishable from a two-variable
+  model on age and weight. That is the same conclusion the OST comparison
+  reaches, arrived at independently, and it is the finding — not a
+  shortfall to be tuned away.
+  [PRESENT   ] model_block_ablation_osteopenia.csv
+  [PRESENT   ] calibration_curve.png   calibrated Brier 0.207 vs raw 0.209
+
+==============================================================================
+  STEP 14: SCREENING YIELD — T<=-1.0
+==============================================================================
+  How many DXA scans does each referral rule cost per case found?
+
+                                         Score Top fraction flagged Sensitivity  DXAs ordered  Cases found  Missed   PPV Scans per case
+Nested CV out-of-fold rank (not a probability)                 0.50       68.5%          1310          890     409 67.9%           1.47
+Nested CV out-of-fold rank (not a probability)                 0.40       58.3%          1050          757     542 72.1%           1.39
+Nested CV out-of-fold rank (not a probability)                 0.35       51.8%           916          673     626 73.5%           1.36
+Nested CV out-of-fold rank (not a probability)                 0.30       45.3%           785          588     711 74.9%           1.34
+Nested CV out-of-fold rank (not a probability)                 0.25       39.2%           655          509     790 77.7%           1.29
+Nested CV out-of-fold rank (not a probability)             scan all      100.0%          2616         1299       0 49.7%           2.01
+  [PRESENT   ] referral_table.csv
+
+  Calibrated-probability version — a different model, a different axis:
+                            Model   AUC Probability Cutoff Sensitivity  DXAs ordered  Cases found  Missed   PPV Scans per case
+Random forest, sigmoid-calibrated 0.739               0.50       65.9%          1262          856     443 67.8%           1.47
+Random forest, sigmoid-calibrated 0.739               0.40       80.6%          1712         1047     252 61.2%           1.64
+Random forest, sigmoid-calibrated 0.739               0.35       87.0%          1930         1130     169 58.5%           1.71
+Random forest, sigmoid-calibrated 0.739               0.30       92.1%          2133         1197     102 56.1%           1.78
+Random forest, sigmoid-calibrated 0.739               0.25       95.4%          2301         1239      60 53.8%           1.86
+Random forest, sigmoid-calibrated 0.739           scan all      100.0%          2616         1299       0 49.7%           2.01
+  [PRESENT   ] threshold_sweep.csv
+
+==============================================================================
+  STEP 15: TEMPORAL VALIDATION — test on 2017_2020
+==============================================================================
+  train 2005_2006, 2007_2008, 2009_2010, 2013_2014: n 1,788   test 2017_2020: n 828
+
+  Osteopenia+ (T<=-1.0): train events 872/1788   test events 427/828
+    Logistic Regression (L2)           train CV 0.745   test 0.757
+    Elastic Net Logistic Regression    train CV 0.746   test 0.756
+    Random Forest                      train CV 0.739   test 0.728
+    LightGBM (Aggressive Reg)          train CV 0.744   test 0.750
+    XGBoost (Aggressive Reg)           train CV 0.736   test 0.736
+    Ridge -> t_score                   train CV 0.745   test 0.757
+    RF -> t_score                      train CV 0.745   test 0.730
+    LightGBM -> t_score                train CV 0.746   test 0.744   <- selected on train
+    OST on test 0.749   selected - OST -0.005 [-0.020, +0.010]   Not separable
+    unweighted LR: mean predicted 0.486 vs observed 0.516   slope 1.01   Brier 0.201 (constant 0.251)
+
+  Osteoporosis (T<=-2.5): train events 81/1788   test events 45/828
+    Logistic Regression (L2)           train CV 0.841   test 0.815
+    Elastic Net Logistic Regression    train CV 0.826   test 0.795
+    Random Forest                      train CV 0.832   test 0.767
+    LightGBM (Aggressive Reg)          train CV 0.823   test 0.783
+    XGBoost (Aggressive Reg)           train CV 0.814   test 0.779
+    Ridge -> t_score                   train CV 0.862   test 0.822   <- selected on train
+    RF -> t_score                      train CV 0.853   test 0.791
+    LightGBM -> t_score                train CV 0.860   test 0.803
+    OST on test 0.803   selected - OST +0.019 [-0.013, +0.052]   Not separable
+    unweighted LR: mean predicted 0.045 vs observed 0.054   slope 0.83   Brier 0.044 (constant 0.051)
+
+  Prevalence by cycle — a drift here shows up as calibration-in-the-large:
+              at_risk  osteoporosis
+survey_cycle                       
+2005_2006       0.463         0.052
+2007_2008       0.462         0.045
+2009_2010       0.493         0.031
+2013_2014       0.522         0.055
+2017_2020       0.516         0.054
+  [PRESENT   ] temporal_validation.csv
+
+==============================================================================
+  METHODS: RANDOM FOREST LEAF TUNING — Osteopenia+ (T<=-1.0)
+==============================================================================
+ min_samples_leaf Test AUC SD across folds
+                1   0.7339          0.0211
+                2   0.7373          0.0192
+                5   0.7418          0.0178
+               10   0.7447          0.0173
+               20   0.7456          0.0172
+               50   0.7456          0.0172
+
+  min_samples_leaf chosen by inner CV per outer fold: [20, 20, 20, 10, 20]
+  shipped value: RF_MIN_SAMPLES_LEAF = 1
+  best on the grid: 50. Test AUC falls from 0.734 to 0.746 across the grid, so shrinking the gap costs real discrimination.
+  [METHODS   ] rf_leaf_tuning.csv
+
+==============================================================================
+  STEP 13: PRESPECIFIED ARMS
+==============================================================================
+
+  Arms C/D — vitamin D. Intake and serum are measured on DIFFERENT subsets,
+  so they get separate arms and are never cross-compared. Vitamin D is out of
+  the headline model entirely and the null was stated in advance.
+  C: vitamin D + calcium intake  n 2,244  events 1123  base 0.752 -> arm 0.751  delta -0.001 [-0.002, +0.000]  no detectable gain
+  D: serum 25(OH)D               n 2,204  events 1107  base 0.744 -> arm 0.744  delta +0.000 [-0.001, +0.002]  no detectable gain
+
+  Arm E — rheumatoid arthritis. Descriptive only at T<=-2.5, and the 123
+  women whose arthritis type is unrecorded are EXCLUDED, not coded as no RA.
+  E: rheumatoid arthritis        n 2,272  events 1151  base 0.747 -> arm 0.747  delta +0.000 [+0.000, +0.000]  no detectable gain
+    rheumatoid arthritis     n  223   mean T -0.905   T<=-2.5  13 (5.8%)
+    no rheumatoid arthritis  n 2049   mean T -0.945   T<=-2.5 101 (4.9%)
+    excluded for unrecorded arthritis type: 344
+
+  Arm F — PHQ-9 as a binary. A SUBSTITUTION for the continuous score, never
+  an addition: the two are the same information and would collide.
+  F: PHQ-9 >= 10 (substitution)  n 2,611  events 1295  base 0.752 -> arm 0.751  delta -0.001 [-0.003, +0.001]  no detectable gain
+
+  Arm I — physical activity: log MET-min/week (specialist references) plus
+  sedentary minutes. 2005_2006 has no GPAQ items and is excluded from this arm
+  rather than imputed; base and arm are refit on the same 2007+ women.
+  I: physical activity (MET + sedentary) n 2,289  events 1148  base 0.753 -> arm 0.757  delta +0.004 [+0.001, +0.008]  adds signal
+  Arm I2 — the specialist's secondary activity measures: moderate and vigorous
+  minutes per week (log scale) plus sitting time, on the same 2007+ women.
+  I2: moderate + vigorous min/week + sitting n 2,289  events 1148  base 0.753 -> arm 0.758  delta +0.005 [+0.001, +0.009]  adds signal
+
+  Arm J — sleep in the specialist's five bands (<=5, 6, 7-8 ref, 9, >=10 h).
+  A SUBSTITUTION for continuous sleep hours, never an addition.
+  J: sleep in five bands (substitution) n 2,604  events 1295  base 0.751 -> arm 0.751  delta +0.000 [-0.002, +0.002]  no detectable gain
+
+  Arm G — diabetes. The diabetic bone paradox means type 2 diabetes raises
+  measured BMD while also raising fracture risk, so a protective coefficient
+  here is expected and is NOT evidence the model is wrong. There is
+  deliberately no EXPECTED_SIGNS entry for it. Two reclassifications:
+    G1: borderline coded as diabetic       AUC 0.751  (shipped 0.751, delta +0.000)
+    G2: diabetes dropped entirely          AUC 0.752  (shipped 0.751, delta +0.000)
+
+  Arm H — site sensitivity. The headline uses the WHO/ISCD lowest-of-two
+  rule. These refit on each site alone to show the rule is not driving the
+  result. Reported for the headline target only, and never re-ablated.
+    H1: femoral neck only      n 2,616  events 1249  AUC 0.748  (Elastic Net Logistic Regression)
+    H2: total hip only         n 2,615  events  834  AUC 0.774  (Ridge -> t_score)
+  [PRESENT   ] prespecified_arms.csv
+
+==============================================================================
+  DONE
+==============================================================================
+  Open outputs/nested_cv_verdict.csv first — it is the bottom line.
+  Variable importance lives in two places and they answer different
+  questions: clinical_predictor_table.csv (shuffle a column inside a model
+  trained with it) and model_variable_ablation_osteopenia.csv (refit without
+  the variable at all). Where they disagree, collinearity is the reason.

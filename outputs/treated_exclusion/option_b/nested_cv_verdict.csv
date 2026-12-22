@@ -1,0 +1,5 @@
+Target,Events,Comparator,Comparator AUC,Leaderboard AUC,Nested AUC,Optimism,Delta vs comparator,95% CI,p (one-sided),Verdict
+Osteopenia+ (T<=-1.0),1299,OST  0.2x(weight-age),0.747,0.751,0.752,-0.001,0.005,"[-0.003, +0.013]",0.101,Not separable
+Osteopenia+ (T<=-1.0),1299,Weight alone,0.743,0.751,0.752,-0.001,0.009,"[-0.000, +0.018]",0.03,Not separable
+Osteoporosis (T<=-2.5),126,OST  0.2x(weight-age),0.825,0.834,0.846,-0.013,0.021,"[+0.004, +0.040]",0.007,Beats comparator
+Osteoporosis (T<=-2.5),126,Weight alone,0.815,0.834,0.846,-0.013,0.031,"[+0.010, +0.053]",0.003,Beats comparator

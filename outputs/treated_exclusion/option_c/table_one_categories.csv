@@ -1,0 +1,28 @@
+Variable,Category,Normal (T > -1.0),Low bone mass (-2.5 < T <= -1.0),Osteoporosis (T <= -2.5),All
+"BMI, kg/m2",<18.5,3 (0%),15 (1%),9 (8%),27 (1%)
+"BMI, kg/m2",18.5-24.9,139 (11%),360 (33%),68 (61%),567 (23%)
+"BMI, kg/m2",25.0-29.9,379 (30%),396 (37%),25 (23%),800 (33%)
+"BMI, kg/m2",30.0-34.9,395 (31%),214 (20%),7 (6%),616 (25%)
+"BMI, kg/m2",35.0-39.9,204 (16%),67 (6%),2 (2%),273 (11%)
+"BMI, kg/m2",>=40,143 (11%),32 (3%),0 (0%),175 (7%)
+"BMI, kg/m2",missing,3,3,1,7
+"Calcium intake, mg/day",<600,277 (26%),242 (26%),31 (34%),550 (26%)
+"Calcium intake, mg/day",600-999,377 (35%),307 (33%),21 (23%),705 (33%)
+"Calcium intake, mg/day","1,000-1,199",105 (10%),106 (11%),16 (18%),227 (11%)
+"Calcium intake, mg/day",">=1,200",316 (29%),287 (30%),22 (24%),625 (30%)
+"Calcium intake, mg/day",missing,191,145,22,358
+Poverty income ratio,<1,184 (16%),181 (18%),23 (24%),388 (17%)
+Poverty income ratio,1 to <3,432 (38%),344 (35%),45 (48%),821 (37%)
+Poverty income ratio,>=3,528 (46%),460 (47%),26 (28%),"1,014 (46%)"
+Poverty income ratio,missing,122,102,18,242
+"Sleep, hours/night",<=5 h,171 (14%),151 (14%),17 (15%),339 (14%)
+"Sleep, hours/night",6 h,293 (23%),211 (19%),26 (23%),530 (22%)
+"Sleep, hours/night",7-8 h (reference),679 (54%),614 (57%),50 (45%),"1,343 (55%)"
+"Sleep, hours/night",9 h,85 (7%),69 (6%),6 (5%),160 (7%)
+"Sleep, hours/night",>=10 h,30 (2%),40 (4%),12 (11%),82 (3%)
+"Sleep, hours/night",missing,8,2,1,11
+"Current alcohol, drinks/day",zero,304 (28%),269 (29%),38 (45%),611 (29%)
+"Current alcohol, drinks/day",<3,662 (60%),553 (60%),39 (46%),"1,254 (59%)"
+"Current alcohol, drinks/day",3 or more,135 (12%),106 (11%),8 (9%),249 (12%)
+"Current alcohol, drinks/day",missing,165,159,27,351
+"Vitamin D intake, IU/day",median (IQR),250 (101-848),265 (106-879),180 (54-917),254 (102-870)

@@ -1,0 +1,5 @@
+Target,Test cycle,Train n,Train events,Test n,Test events,Model,Test AUC,OST test AUC,Delta vs OST,95% CI,Verdict,Mean predicted,Observed,Calibration slope,Brier,Brier (constant)
+Osteopenia+ (T<=-1.0),2017_2020,1788,872,828,427,LightGBM -> t_score (selected on train),0.744,0.749,-0.005,"[-0.020, +0.010]",Not separable,,,,,
+Osteopenia+ (T<=-1.0),2017_2020,1788,872,828,427,"Logistic regression, unweighted",0.756,0.749,0.007,"[-0.006, +0.021]",Not separable,0.486,0.516,1.01,0.201,0.251
+Osteoporosis (T<=-2.5),2017_2020,1788,81,828,45,Ridge -> t_score (selected on train),0.822,0.803,0.019,"[-0.013, +0.052]",Not separable,,,,,
+Osteoporosis (T<=-2.5),2017_2020,1788,81,828,45,"Logistic regression, unweighted",0.817,0.803,0.015,"[-0.022, +0.051]",Not separable,0.045,0.054,0.83,0.044,0.051

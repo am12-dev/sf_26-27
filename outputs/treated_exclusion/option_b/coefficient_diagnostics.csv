@@ -1,0 +1,17 @@
+Predictor,Std coef,Expected sign,Observed sign,Flag
+weight_kg,-1.3132,-,-,ok
+bmi,0.2563,-,+,SIGN
+any_prior_fracture,0.2192,+,+,ok
+age,0.1688,+,+,ok
+family_hx_osteoporosis,0.1,+,+,ok
+diabetes,-0.0955,n/a,-,ok
+ever_smoked,0.088,n/a,+,ok
+phq9_score,0.0875,n/a,+,ok
+years_since_menopause,0.0835,+,+,ok
+alcohol_3plus,-0.0599,n/a,-,ok
+ever_used_estrogen,-0.053,-,-,ok
+parental_hip_fracture,0.0507,+,+,ok
+sleep_hrs,0.0435,n/a,+,ok
+steroid_use,0.0242,+,+,ok
+poverty_income_ratio,-0.0179,n/a,-,ok
+alcohol_zero,0.0141,n/a,+,ok

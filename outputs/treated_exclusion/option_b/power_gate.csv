@@ -1,0 +1,13 @@
+Cohort,Events,Predictors,EPP,Powered
+C0 base @ T<=-2.5,126,16,7.88,False
+C0 base @ T<=-1.0,1299,16,81.19,True
+C1 + vitamin D intake @ T<=-2.5,102,18,5.67,False
+C1 + vitamin D intake @ T<=-1.0,1121,18,62.28,True
+C2 + serum 25(OH)D @ T<=-2.5,107,17,6.29,False
+C2 + serum 25(OH)D @ T<=-1.0,1097,17,64.53,True
+C3 + both vitamin D @ T<=-2.5,85,19,4.47,False
+C3 + both vitamin D @ T<=-1.0,911,19,47.95,True
+C4 + rheumatoid arthritis @ T<=-2.5,114,17,6.71,False
+C4 + rheumatoid arthritis @ T<=-1.0,1121,17,65.94,True
+C5 + physical activity @ T<=-2.5,107,18,5.94,False
+C5 + physical activity @ T<=-1.0,1141,18,63.39,True

@@ -1,0 +1,7 @@
+Test,Variables in model,Full panel AUC,Reduced AUC,Delta AUC,95% CI,p (one-sided),Primary model,Full panel better
+drop body size (bmi + weight_kg),13,0.751,0.572,0.18,"[+0.156, +0.206]",0.0,Ridge -> t_score,True
+drop all menopause/hormone vars,13,0.751,0.753,-0.001,"[-0.004, +0.001]",0.826,Ridge -> t_score,False
+drop all lifestyle vars,13,0.751,0.752,-0.001,"[-0.004, +0.002]",0.682,Ridge -> t_score,False
+drop all history/family vars,11,0.751,0.745,0.007,"[+0.002, +0.012]",0.004,Ridge -> t_score,True
+KEEP only age + weight (OST inputs),2,0.751,0.747,0.005,"[-0.003, +0.012]",0.122,Ridge -> t_score,False
+KEEP only age + bmi,2,0.751,0.722,0.03,"[+0.018, +0.041]",0.0,Ridge -> t_score,True

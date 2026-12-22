@@ -1,0 +1,12 @@
+Arm,Target,n,Events,Variables added,Primary model,Base AUC,Arm AUC,Delta AUC,95% CI,p (one-sided),Verdict
+C: vitamin D + calcium intake,T<=-1.0,2244,1123,"total_calcium_mg, total_vitd_mcg",Ridge -> t_score,0.752,0.751,-0.001,"[-0.002, +0.000]",0.964,No detectable gain
+D: serum 25(OH)D,T<=-1.0,2204,1107,serum_vitd_nmol,Ridge -> t_score,0.744,0.744,0.0,"[-0.001, +0.002]",0.392,No detectable gain
+E: rheumatoid arthritis,T<=-1.0,2272,1151,rheumatoid_arthritis,LightGBM -> t_score,0.747,0.747,0.0,"[+0.000, +0.000]",1.0,No detectable gain
+F: PHQ-9 >= 10 (substitution),T<=-1.0,2611,1295,phq9_ge10,Ridge -> t_score,0.752,0.751,-0.001,"[-0.003, +0.001]",0.764,No detectable gain
+I: physical activity (MET + sedentary),T<=-1.0,2289,1148,"met_min_week, sedentary_min_day",Ridge -> t_score,0.753,0.757,0.004,"[+0.001, +0.008]",0.016,Adds signal
+I2: moderate + vigorous min/week + sitting,T<=-1.0,2289,1148,"moderate_min_wk, vigorous_min_wk, sedentary_min_day",Ridge -> t_score,0.753,0.758,0.005,"[+0.001, +0.009]",0.006,Adds signal
+J: sleep in five bands (substitution),T<=-1.0,2604,1295,sleep_bands,LightGBM -> t_score,0.751,0.751,0.0,"[-0.002, +0.002]",0.384,No detectable gain
+G1: borderline coded as diabetic,T<=-1.0,2616,1299,diabetes recoded,Ridge -> t_score,0.751,0.751,0.0,n/a,,Sensitivity only
+G2: diabetes dropped entirely,T<=-1.0,2616,1299,diabetes recoded,Ridge -> t_score,0.751,0.752,0.0,n/a,,Sensitivity only
+H1: femoral neck only,T<=-1.0 at this site,2616,1249,none (outcome respecified),Elastic Net Logistic Regression,0.751,0.748,,"n/a (different outcome, not comparable)",,Sensitivity only
+H2: total hip only,T<=-1.0 at this site,2615,834,none (outcome respecified),Ridge -> t_score,0.751,0.774,,"n/a (different outcome, not comparable)",,Sensitivity only
