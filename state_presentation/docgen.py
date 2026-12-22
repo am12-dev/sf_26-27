@@ -98,6 +98,27 @@ def toc(d):
     r3 = p.add_run(); e = OxmlElement('w:fldChar'); e.set(qn('w:fldCharType'), 'end'); r3._r.append(e)
 
 
+
+def _restart_numbering(d):
+    """New numbering instance for 'List Number' so each numbered list starts at 1."""
+    from docx.oxml.ns import qn
+    from docx.oxml import OxmlElement
+    try:
+        style = d.styles['List Number']
+        numPr = style.element.pPr.numPr
+        base = numPr.numId.val
+        numbering = d.part.numbering_part.element
+        abstract = next(n.abstractNumId.val for n in numbering.num_lst if n.numId == base)
+    except Exception:
+        return None
+    new_id = max(n.numId for n in numbering.num_lst) + 1
+    num = OxmlElement('w:num'); num.set(qn('w:numId'), str(new_id))
+    a = OxmlElement('w:abstractNumId'); a.set(qn('w:val'), str(abstract)); num.append(a)
+    ov = OxmlElement('w:lvlOverride'); ov.set(qn('w:ilvl'), '0')
+    st = OxmlElement('w:startOverride'); st.set(qn('w:val'), '1'); ov.append(st); num.append(ov)
+    numbering.append(num)
+    return new_id
+
 def render(d, blocks):
     for blk in blocks:
         kind = blk[0]
@@ -110,9 +131,15 @@ def render(d, blocks):
                 p = d.add_paragraph(style='List Bullet'); add_runs(p, it)
                 p.paragraph_format.space_after = Pt(3)
         elif kind == 'n':
+            num_id = _restart_numbering(d)
             for it in blk[1]:
                 p = d.add_paragraph(style='List Number'); add_runs(p, it)
                 p.paragraph_format.space_after = Pt(3)
+                if num_id is not None:
+                    pPr = p._p.get_or_add_pPr()
+                    numPr = pPr.get_or_add_numPr()
+                    numPr.get_or_add_ilvl().val = 0
+                    numPr.get_or_add_numId().val = num_id
         elif kind == 'callout':
             t = d.add_table(rows=1, cols=1); t.alignment = WD_TABLE_ALIGNMENT.CENTER
             c = t.cell(0, 0); shade(c, blk[2] if len(blk) > 2 else 'E3F1F0')

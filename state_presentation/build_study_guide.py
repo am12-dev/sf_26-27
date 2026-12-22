@@ -106,6 +106,32 @@ A(('b', [
 ]))
 
 # ---------------------------------------------------------------------------------------------
+A(('h2', '3.3 From raw files to one analysis table (slide 5)'))
+A(('p', 'NHANES doesn\u2019t come as one spreadsheet. This is how the raw CDC files became the table the models use:'))
+A(('n', [
+    '**Download.** 14 modules per cycle \u00d7 5 cycles = 70 public CSV files. File names follow the CDC pattern: a letter suffix for 2005\u20132014 (DEMO_D, DEMO_E, DEMO_F, DEMO_H) and a P_ prefix for 2017\u2013March 2020 (P_DEMO). The code builds each name exactly.',
+    '**Keep.** 77 named columns (listed per module in `MODULE_COLS`). Nothing is taken by wildcard, so an unexpected column can\u2019t slip in.',
+    '**Decode.** One shared decoder turns each column into clean numbers: text labels or codes become values (\u201cYes\u201d/1 \u2192 1, \u201cNo\u201d/2 \u2192 0); that variable\u2019s own refused / don\u2019t-know codes become missing; values outside a plausibility window become missing (e.g. age at last period 20\u201370, drinks per day 1\u201330, sleep 2\u201314 h); denormal floats become 0.',
+    '**Join and stack.** Within each cycle every module is left-joined to DEMO on SEQN (the respondent ID), so everyone in the demographics file stays even if they skipped a module. The five cycles are then stacked: **56,769 rows**.',
+    '**Derive.** Build the 15 predictors and the T-score (section 5). An allow-list (`FEATURE_GROUPS`) names every model input; a deny-list assertion (`BMD_DENYLIST`) stops the program if any scan column appears among them.',
+]))
+A(('table', [
+    ['NHANES code(s)', 'What it records', 'Becomes'],
+    ['RIDAGEYR, INDFMPIR', 'Age; family income \u00f7 poverty line', 'Age; income-to-poverty ratio'],
+    ['BMXWT, BMXBMI', 'Measured weight and BMI', 'Weight; BMI'],
+    ['RHQ060', 'Age at last period', 'Years since menopause = age \u2212 RHQ060'],
+    ['RHQ540', 'Ever used female hormones', 'Ever used estrogen'],
+    ['OSQ010A / B / C', 'Ever broke hip / spine / wrist', 'Any prior fracture (yes if any of the three)'],
+    ['OSQ130 \u00b7 OSQ150 \u00b7 OSQ170 / OSQ200', 'Daily steroids; parent told osteoporosis; mother / father broke hip', 'Steroid use; family history; parental hip fracture (either parent)'],
+    ['DIQ010', 'Doctor said diabetes (yes / no / borderline)', 'Diabetes (borderline = no)'],
+    ['SMQ020', '100+ cigarettes in life', 'Ever smoked'],
+    ['ALQ101 / ALQ111 + ALQ130', 'Drank in past 12 months; drinks per day', 'Alcohol none / < 3 / 3+ (non-drinkers set to 0)'],
+    ['DPQ010\u2013DPQ090', 'Nine depression questions (0\u20133 each)', 'PHQ-9 sum, 0\u201327 (needs \u2265 5 answered)'],
+    ['SLD012 / SLD010H', 'Usual sleep hours (newer / older cycles)', 'Sleep hours'],
+    ['DXXNKBMD, DXXOFBMD', 'Femoral-neck and total-hip BMD', 'T-score \u2192 outcome only, never an input'],
+], [1.9, 2.3, 2.3]))
+A(('p', '**Why this matters to judges:** most of the project\u2019s effort went into building and checking this table. Every coding decision is explicit and every count is asserted, which is also how the duplicate-record problem (section 9) was caught.'))
+
 A(('h1', '4. Building the cohort, step by step'))
 A(('table', [
     ['Step', 'Remaining', 'Why'],
@@ -169,10 +195,34 @@ A(('table', [
     ['Sleep hours', 'SLD010H / SLD012', 'Short sleep linked with lower BMD in some studies', '6.9 / 7.0 / 7.0', '0.5%'],
 ], [1.2, 1.6, 1.7, 1.3, 0.6]))
 A(('b', [
-    '**Alcohol subtlety**: a woman who doesn\u2019t currently drink is never asked how many drinks per day, so her blank is a true zero, not missing. The code uses the current-drinking question to set those to 0. Treating them as missing mislabelled 62 women in the original White-only cohort.',
-    '**Missing data**: \u201crefused\u201d/\u201cdon\u2019t know\u201d become missing; then the **median** of the training fold fills them (never using test data). For alcohol, a missing answer therefore falls into the <3/day reference group.',
+    '**Alcohol subtlety**: a woman who doesn\u2019t currently drink has a blank for drinks per day, and her true answer is zero, not missing. The code uses the current-drinking question to set those to 0. Treating them as missing mislabelled 62 women in the original White-only cohort.',
+    '**Missing data**: see section 6.1.',
     '**Variables deliberately excluded**: anything from the DXA scan (deny-list check); age at menopause (because age = age at menopause + years since menopause exactly, so it would be redundant); menopause type (specialist ruling); physical activity in the main model (a whole cycle had no data); race/ethnicity in the headline model (tested separately, section 14).',
     '**Allow-list design**: the code names every variable allowed into a model. A new column can\u2019t sneak in, which is the main defence against accidentally leaking the outcome.',
+]))
+
+A(('h2', '6.1 Handling missing answers (slide 9)'))
+A(('p', 'Only **3.4%** of all predictor values were missing, but 883 of 2,820 women (31.3%) had at least one gap; 1,937 (68.7%) had none.'))
+A(('table', [
+    ['Predictor', 'Missing', 'Predictor', 'Missing'],
+    ['Alcohol', '14.6%', 'Steroid use', '0.6%'],
+    ['Income-to-poverty ratio', '10.0%', 'Sleep hours', '0.5%'],
+    ['Parental hip fracture', '5.6%', 'Weight / BMI / PHQ-9', '0.2%'],
+    ['Family history', '4.9%', 'Prior fracture / diabetes', '0.1%'],
+    ['Years since menopause', '2.3%', 'Age / ever smoked', '0%'],
+    ['Ever used estrogen', '0.7%', '', ''],
+], [2.0, 0.8, 2.0, 0.8]))
+A(('n', [
+    '**Recode first.** Refused, don\u2019t know and impossible values become blank, using each question\u2019s own codes (section 3.2).',
+    '**Separate real zeros from gaps.** 925 women who did not drink in the past year have no \u201cdrinks per day\u201d answer; their true value is 0, so it is set to 0. Imputing them would have given non-drinkers the median of about 2 drinks a day.',
+    '**Fill the rest with the median, inside each fold.** The scikit-learn pipeline (impute \u2192 scale \u2192 model) learns the median from the training women only and applies it to the test women, in every cross-validation fold. Computing it on all 2,820 first would leak a little information from test to training. Median rather than mean because income and drinks are skewed. For yes/no variables the median is the most common answer; for alcohol it is the < 3/day reference group.',
+    '**Keep everyone.** Women with any gap had more low bone density (osteopenia+ 55.4% vs 49.8%; osteoporosis 8.0% vs 4.4%). Complete-case analysis would keep only 85 of 156 osteoporosis cases (losing 45%) and would bias the sample.',
+]))
+A(('b', [
+    '**Who is missing.** Alcohol: 23% missing in 2017\u20132020 vs 9\u201312% in earlier cycles. Income: about 18\u201321% missing in Hispanic and Black women vs about 5% in White women. So dropping incomplete records would also skew the race mix.',
+    '**Check that filling didn\u2019t create the result** (exploratory, logistic regression, 5-fold CV): osteopenia+ AUC 0.750 on the 1,937 complete records (964 cases) vs 0.756 with imputation; OST 0.752 vs 0.751. Osteoporosis 0.788 (only 85 cases) vs 0.807. The model-vs-OST picture for osteopenia+ is the same either way.',
+    '**Never imputed: physical activity.** It is missing for everyone in 2005\u201306 (different questionnaire), so filling it would invent a whole cycle. It is tested only as a pre-specified add-on on the 2,459 women who have it.',
+    '**Is the data \u201cmissing at random\u201d?** Not entirely: gaps are linked to outcome, cycle and group. That is the reason to keep and impute rather than drop. **Multiple imputation** (filling each gap several times to reflect uncertainty) is the more advanced option and is on the future-work list; with 3.4% missing and the complete-case check agreeing, it is unlikely to change the conclusion.',
 ]))
 
 # ---------------------------------------------------------------------------------------------
@@ -257,6 +307,8 @@ A(('b', [
     '**Sigmoid (Platt) calibration** fits a small logistic curve that maps raw forest scores to probabilities, using inner folds.',
     '**Calibration slope** (temporal test): regress outcomes on the model\u2019s log-odds. Slope 1 = spread of risk is right; < 1 = predictions too extreme (overfitting). Got 1.01 (osteopenia+) and 0.90 (osteoporosis).',
     '**Calibration-in-the-large**: mean predicted vs observed risk (50.3% vs 53.1% on the temporal test).',
+    '**Calibration vs AUC in one line**: AUC checks whether the women are in the right order; calibration checks whether the numbers themselves are right. A doctor will say the number to a patient, so it has to be right.',
+    '**Why a calibrated forest for this analysis**: the main logistic models use balanced class weights, which deliberately push probabilities up for the rare class. Random-forest probabilities tend to bunch toward the middle; sigmoid calibration corrects that.',
 ]))
 A(('h2', '8.7 Sample size: events per predictor'))
 A(('b', ['Riley et al. (BMJ 2020) guidance: roughly \u2265 10 events per predictor (EPP) to fit a stable model.',
@@ -359,17 +411,43 @@ A(('table', [
     ['Keep ONLY age + BMI', '2', '0.726', '\u22120.031 [0.020, 0.042]'],
 ], [2.4, 0.8, 0.6, 2.6]))
 A(('p', 'Single-variable ablation (ridge \u2192 T-score): only weight (drop costs 0.024 [0.015, 0.033]) and prior fracture (0.006 [0.002, 0.009]) had intervals clear of zero. Every other single variable cost about 0.002 or less.'))
-A(('h2', '10.6 Calibration and DXA referral'))
+A(('h2', '10.6 Calibration (slide 17) and DXA referral (slide 18)'))
 A(('img', os.path.join(OUT, 'calibration_curve.png'), 4.0, 'Out-of-fold calibration, osteopenia or worse.'))
+A(('p', '**How to read the curve**: women are sorted by predicted risk into ten equal groups (about 282 each). Across = the group\u2019s average prediction; up = the fraction whose scan really showed osteopenia or worse. The dashed diagonal is perfect agreement. Teal = sigmoid-calibrated random forest (Brier 0.205, AUC 0.745); orange = uncalibrated (0.206, 0.742).'))
 A(('table', [
-    ['Refer if risk \u2265', 'DXAs ordered', 'Cases found (sens.)', 'Missed', 'PPV', 'Scans avoided', 'Scans per case'],
-    ['50%', '1,496', '1,019 (70.1%)', '434', '68.1%', '1,324 (47%)', '1.47'],
-    ['40%', '1,906', '1,196 (82.3%)', '257', '62.7%', '914 (32%)', '1.59'],
-    ['35%', '2,137', '1,294 (89.1%)', '159', '60.6%', '683 (24%)', '1.65'],
-    ['30%', '2,331', '1,350 (92.9%)', '103', '57.9%', '489 (17%)', '1.73'],
-    ['25%', '2,493', '1,393 (95.9%)', '60', '55.9%', '327 (12%)', '1.79'],
-    ['Scan all', '2,820', '1,453 (100%)', '0', '51.5%', '0', '1.94'],
-], [1.0, 0.9, 1.3, 0.6, 0.6, 1.0, 0.9]))
+    ['Decile', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'],
+    ['Predicted', '0.19', '0.28', '0.35', '0.42', '0.49', '0.55', '0.62', '0.69', '0.77', '0.84'],
+    ['Observed', '0.17', '0.25', '0.39', '0.39', '0.50', '0.54', '0.56', '0.69', '0.82', '0.84'],
+], [0.9] + [0.55] * 10))
+A(('table', [
+    ['Model said', 'Women', 'Average predicted', 'Really had it'],
+    ['Under 30%', '489', '23%', '21%'],
+    ['30\u201350%', '835', '40%', '40%'],
+    ['50\u201370%', '829', '60%', '58%'],
+    ['70% or more', '667', '79%', '81%'],
+    ['All women', '2,820', '51.9%', '51.5%'],
+], [1.6, 1.0, 1.6, 1.4]))
+A(('b', [
+    'Largest gap in any decile is about 6 points, with dots on both sides of the line: no systematic over- or under-prediction.',
+    'Predictions range from 13% to 89%. The model never claims certainty, which is honest for an AUC of about 0.75.',
+    'On the newer survey years (trained 2005\u20132014, tested 2017\u20132020, unweighted logistic regression) the calibration slope was 1.01, so the probabilities held up over time even though the ranking edge over OST did not.',
+]))
+A(('p', '**Referral rule**: scan every woman whose predicted risk is at or above a threshold. Same calibrated forest, out-of-fold, 2,820 women (1,453 osteopenia+, 156 osteoporosis):'))
+A(('table', [
+    ['Refer if risk \u2265', 'DXAs ordered', 'Osteopenia+ found (sens.)', 'Missed', 'Osteoporosis found', 'PPV', 'NPV', 'Scans avoided'],
+    ['50%', '1,496', '1,019 (70.1%)', '434', '136 / 156', '68.1%', '67.2%', '1,324 (47%)'],
+    ['40%', '1,906', '1,196 (82.3%)', '257', '146 / 156', '62.7%', '71.9%', '914 (32%)'],
+    ['35%', '2,137', '1,294 (89.1%)', '159', '151 / 156', '60.6%', '76.7%', '683 (24%)'],
+    ['30%', '2,331', '1,350 (92.9%)', '103', '154 / 156', '57.9%', '78.9%', '489 (17%)'],
+    ['25%', '2,493', '1,393 (95.9%)', '60', '\u2014', '55.9%', '\u2014', '327 (12%)'],
+    ['Scan all', '2,820', '1,453 (100%)', '0', '156 / 156', '51.5%', '\u2014', '0'],
+], [0.9, 0.8, 1.2, 0.6, 0.9, 0.6, 0.6, 0.9]))
+A(('b', [
+    '**PPV** (\u201cscans that find a case\u201d) = cases found \u00f7 scans ordered. **NPV** = women not referred who really are fine \u00f7 all not referred. **Scans per case** = 1/PPV: 1.65 at 35% vs 1.94 if everyone is scanned.',
+    '**Why osteoporosis is caught so well by a rule built for osteopenia+**: women with osteoporosis are at the extreme (lightest, oldest), so nearly all get high predicted risk. At 35% only 5 of 156 fall below the line.',
+    'The thresholds are round numbers shown side by side, not tuned to look good. A clinic picks one based on scanner capacity and how costly a missed case is.',
+    'Fixed probability thresholds depend on local prevalence (which rose over time in NHANES), so a clinic should re-check them on its own patients.',
+]))
 A(('p', '**Rank-based rule** (\u201cscan the top X%\u201d, from nested-CV ranks): top 50% \u2192 1,410 scans, 991 cases (68.2% sensitivity, PPV 70.3%); a random half would find about 0.5 \u00d7 1,453 \u2248 727. Top 25% \u2192 705 scans, 564 cases, PPV 80.0%. These rank rules don\u2019t depend on calibration.'))
 A(('h2', '10.7 Temporal validation'))
 A(('table', [
@@ -537,7 +615,9 @@ A(('qa', [
 A(('h2', 'About methods'))
 A(('qa', [
     ('What is overfitting and how did you prevent it?', 'Memorising noise in the training data. I used regularisation, shallow boosted trees, cross-validation, nested CV, and a temporal test. Zero optimism (0.000) and a calibration slope of 1.01 on newer data show overfitting was small.'),
-    ('Why median imputation rather than something fancier?', 'Missingness was low (max 14.6%, most < 6%), median imputation is simple and done inside each fold, and the specialist\u2019s alcohol reference category made median-to-reference sensible. With this little missing data, fancier methods rarely change AUC.'),
+    ('Why median imputation rather than something fancier?', 'Missingness was low (3.4% of values; max 14.6%, most < 6%), median imputation is simple and done inside each fold so it can\u2019t leak, and a complete-case check gave nearly the same AUC (0.750 vs 0.756). Multiple imputation is on my future-work list.'),
+    ('Why not just drop women with missing answers?', 'Women with a gap had more osteoporosis (8.0% vs 4.4%). Dropping them would lose 45% of osteoporosis cases and bias the sample, and income gaps were more common in Hispanic and Black women, so it would also skew the race mix.'),
+    ('How did you turn the raw NHANES files into a dataset?', 'Downloaded 14 modules for each of 5 cycles, kept 77 named columns, decoded each variable with its own missing codes and plausibility range, joined the files on the respondent ID (SEQN), stacked the cycles into 56,769 rows, then derived the 15 predictors and the T-score behind an allow-list.'),
     ('Why AUC and not accuracy?', 'Accuracy depends on one threshold and on prevalence: with 5.5% osteoporosis, predicting \u201cno\u201d for everyone is 94.5% accurate but useless. AUC covers all thresholds.'),
     ('What if two models disagree on which variables matter?', 'Permutation importance and ablation answer different questions; when they disagree, collinearity is usually why. Block ablation settles it: weight + BMI together are worth 0.166 AUC.'),
     ('How do you know there was no leakage of the scan into the inputs?', 'An allow-list of 15 named variables, a deny-list assertion for every DXA column, and a coefficient check (no standardised coefficient > 2.0). Plus the AUC is modest; leaks usually produce suspiciously high AUCs.'),
@@ -547,7 +627,8 @@ A(('qa', [
 ]))
 A(('h2', 'About results'))
 A(('qa', [
-    ('So did machine learning beat the simple formula?', 'Barely. A small, statistically real gain for osteoporosis (+0.021), none detectable for osteopenia or worse, and the edge did not hold on newer survey years. The information is mostly in weight and age, and simple logistic regression did as well as complex models \u2014 which agrees with the medical literature.'),
+    ('So did machine learning beat the simple formula?', 'For osteoporosis, yes: +0.021 AUC with a 95% interval clear of zero. For osteopenia or worse it was comparable (+0.007, not separable), and on the newest survey years the osteopenia edge did not hold. The information is mostly in weight and age, and simple logistic regression did as well as complex models \u2014 which agrees with the medical literature.'),
+    ('How do you know the predicted probabilities are right?', 'Calibration: I grouped women by predicted risk and compared with what their scans showed. Women told about 40% really had it 40% of the time; women told 79% had it 81% of the time. Brier score 0.205 vs 0.250 for guessing, and a calibration slope of 1.01 on the newer years.'),
     ('Could a deep neural network do better?', 'Unlikely with a few thousand women and 16 mostly linear inputs. Boosted trees, which capture interactions, didn\u2019t beat logistic regression. Neural networks need much more data.'),
     ('Why is the osteoporosis AUC higher than osteopenia?', 'Osteoporotic women are more extreme (24 kg lighter on average), so they are easier to separate from normal. But with 156 cases it is less certain.'),
     ('What does an OR of 0.47 mean in plain words?', 'For two otherwise similar women, the one 10 kg heavier has about half the odds of low bone density.'),
@@ -576,6 +657,9 @@ A(('table', [
     ['Osteoporosis (T \u2264 \u22122.5)', '156 (5.5%)'],
     ['Normal / low bone mass', '1,367 / 1,297'],
     ['Predictors / model columns', '15 / 16 (no race in headline)'],
+    ['Raw data', '14 modules \u00d7 5 cycles, 77 columns, joined on SEQN'],
+    ['Missing values', '3.4% of values; 69% of women complete; alcohol 14.6%, income 10.0%'],
+    ['Complete-case check (osteopenia+)', '0.750 (1,937 women) vs 0.756 imputed'],
     ['Nested-CV AUC osteopenia+ / osteoporosis', '0.757 / 0.822'],
     ['OST AUC (same women)', '0.751 / 0.800'],
     ['Weight-alone AUC', '0.746 / 0.791'],
@@ -589,7 +673,8 @@ A(('table', [
     ['Drop weight + BMI', '0.758 \u2192 0.590'],
     ['Age + weight only', '0.750'],
     ['Brier (calibrated) vs constant', '0.205 vs 0.250'],
-    ['Refer at \u2265 35%', '2,137 DXAs, 1,294 found (89%), 159 missed, 683 avoided (24%)'],
+    ['Calibration by band (predicted \u2192 observed)', '23\u219221, 40\u219240, 60\u219258, 79\u219281%; overall 51.9 vs 51.5%'],
+    ['Refer at \u2265 35%', '2,137 DXAs, 1,294 found (89%), 151 / 156 osteoporosis, 683 avoided (24%)'],
     ['Top half by rank', '991 cases vs \u2248 727 random'],
     ['Temporal: train / test', '1,948 / 872 women'],
     ['Temporal test AUC (selected model)', '0.733 (OST 0.753, OST better) / 0.805 (OST 0.782)'],
@@ -600,7 +685,7 @@ A(('table', [
     ['Largest add-on change', '+0.004 (physical activity), just detectable'],
 ], [3.2, 3.3]))
 A(('callout', ['**Never quote** 0.810, 0.806 or 0.833 (duplicated cohort, withdrawn), or 0.712 for all races (scoring bug, corrected to 0.757).',
-               '**Always say** \u201cnot separable\u201d for osteopenia+ (never \u201cequivalent\u201d), and \u201ca small but detectable gain\u201d for osteoporosis (never just \u201cbeats OST\u201d).'],
+               '**Always say** \u201cnot separable\u201d for osteopenia+ (never \u201cequivalent\u201d), and \u201cbeats OST for osteoporosis\u201d \u2014 always name the target, and never claim it beats OST for osteopenia or worse.'],
    'FBE3E6'))
 
 render(d, B)
