@@ -5,8 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Overview
 
 Research project: early osteoporosis risk detection **without a DXA scan**, using NHANES survey data.
-The cohort is intentionally narrow — **postmenopausal** non-Hispanic White women aged 50–65
-(n = 1,111) — and the target `at_risk` is derived from DXA femoral-neck / total-hip BMD T-scores,
+The cohort is **postmenopausal women of all races aged 50–65 (n = 2,820)** — and the target `at_risk` is derived from DXA femoral-neck / total-hip BMD T-scores,
 which are then structurally barred from the feature set (the DXA measurement is the thing being
 predicted away).
 
@@ -25,6 +24,19 @@ module docstring lists the five structural changes. Two earlier scripts (`SF_new
 explaining this project to anyone; update it when results change. `extra_reading/statistician_brief.html` and
 `extra_reading/specialist_answers_and_decisions.html` record the methodological rulings and why each was made.
 
+## Cohort switched to all races (2026-12-21)
+
+`RACE_FILTER = None` near the top of `OsteoporosisML.py` is the main analysis (all races). Setting it to
+`'non-hispanic white'` reproduces the original White-only cohort (1,308 with DXA → 1,111 postmenopausal);
+`_COUNTS` holds the asserted counts for both. The White-only outputs from the last White-only run are frozen
+in `outputs/white_only/`. T-scores use the NHANES III White-female reference for every race, per ISCD.
+`all_races_analysis.py` adds per-race AUCs and a with-race sensitivity model (`outputs/all_races/`).
+It must pool scores with `rank_within_folds`. An earlier version did not, and that produced a spurious
+0.712 "OST better" result. **Never quote 0.712.**
+
+Verdict labels are three-way: `Beats comparator` / `Not separable` / `Comparator better` (nested), and
+`Beats OST` / `Not separable` / `OST better` (temporal). A wholly negative CI is not "not separable".
+
 ## The five things that changed in the rewrite
 
 These are the facts most likely to be got wrong by anyone working from older notes, older commits, or
@@ -38,8 +50,8 @@ files under re-numbered SEQNs. Loading both cycles loaded 176 cohort women twice
 every cross-validated AUC. `audit_duplicates` now asserts zero duplicates on a physical fingerprint
 (`DXXNKBMD`, `DXXOFBMD`, `BMXWT`, `BMXHT`, `RIDAGEYR`) so the defect cannot return silently.
 
-**2. The cohort is postmenopausal only.** `apply_menopause_gate` drops 156 still-cycling women and 41
-whose status cannot be determined. Those two groups are **not the same thing** — the 41 are unknown,
+**2. The cohort is postmenopausal only.** `apply_menopause_gate` drops 357 still-cycling women and 141
+whose status cannot be determined (White-only: 156 and 41). Those two groups are **not the same thing** — the unknowns are unknown,
 not premenopausal, and must never be described as premenopausal.
 
 **3. Feature selection is an allowlist.** `FEATURE_GROUPS` in block E names every variable that may
@@ -102,11 +114,13 @@ a banner via `print_section`. Key structural facts that are not obvious from any
 **2015_2016, 2017_2018 and 2021_2023 data that is deliberately not in `CYCLES`** — 2017_2018 for the
 duplication reason above, the others by the user's choice. Do not "fix" this by adding them.
 
-**The cohort asserts pin the published numbers.** `apply_filters` hard-asserts `N_DXA_COHORT = 1308`;
-`apply_menopause_gate` asserts 156 still-cycling, 41 unknown and `N_POSTMENOPAUSAL = 1111`;
+**The cohort asserts pin the published numbers.** `apply_filters` hard-asserts `N_DXA_COHORT = 3318`;
+`apply_menopause_gate` asserts 357 still-cycling, 141 unknown and `N_POSTMENOPAUSAL = 2820` (values from
+`_COUNTS[RACE_FILTER]`);
 `audit_duplicates` asserts zero fingerprint duplicates. Treat a failing assert as a signal that the
-cohort definition changed, not as a bug in the assert. Attrition: 66,023 respondents → female →
-non-Hispanic White → aged 50–65 → **1,308** with a femoral-neck DXA → **1,111** postmenopausal.
+cohort definition changed, not as a bug in the assert. Attrition: 56,769 respondents → 28,644 female →
+4,317 aged 50–65 → **3,318** with a femoral-neck DXA → **2,820** postmenopausal (NH White 1,111, NH Black 660,
+Mexican American 441, other Hispanic 315, other/multiracial 293).
 
 **Raw CSVs are label-decoded, not numeric-coded.** These were exported with value labels applied, so
 `RIAGENDR` is `"Female"` (not `2`), `RIDRETH1` is `"Non-Hispanic White"` (not `3`), and yes/no items
@@ -134,7 +148,7 @@ commensurable before they are pooled.
 **Do not rank models by the train/test gap.** The forest's in-sample AUC is 1.000 by construction — on
 shuffled labels it still reaches 0.997 — so the leaderboard reports train, test and OOB AUC side by
 side. OOB is the honest in-sample number for a bagged ensemble. Relatedly, `RF_MIN_SAMPLES_LEAF = 1`
-was chosen by nested CV, not assumed. The gap is the price of the performance, not a defect to
+was chosen by nested CV on the White-only cohort; on all races `rf_leaf_tuning.csv` picks 20 in 4 of 5 folds (open item, not changed). The gap is the price of the performance, not a defect to
 regularize away.
 
 **OOB AUC is withheld rather than reported when coverage is poor — do not "fix" this.** scikit-learn
@@ -182,13 +196,15 @@ validated two-input formula — reporting AUC without it is uninterpretable.
 
 | Target | Events | OST | Weight alone | Leaderboard | Nested | Δ vs OST | Verdict |
 |---|---|---|---|---|---|---|---|
-| Osteopenia+ (T ≤ −1.0) | 645 | 0.739 | 0.737 | 0.752 | **0.747** | +0.008 [−0.008, +0.025] | **Not separable** |
-| Osteoporosis (T ≤ −2.5) | 76 | 0.780 | 0.766 | 0.793 | **0.786** | +0.007 [−0.016, +0.030] | **Not separable**, and underpowered |
+| Osteopenia+ (T ≤ −1.0) | 1,453 | 0.751 | 0.746 | 0.757 | **0.757** | +0.007 [−0.001, +0.014] | **Not separable** |
+| Osteoporosis (T ≤ −2.5) | 156 | 0.800 | 0.791 | 0.809 | **0.822** | +0.021 [+0.008, +0.035] | **Beats comparator** (small) |
 
-**The headline finding is a null, and it must be reported as one.** On the deduplicated postmenopausal
-cohort the full panel — 15 variables, 16 model columns (alcohol enters as the specialist's three
-categories) — is not statistically separable from OST, and not from **weight alone** either
-(T ≤ −1.0: +0.010 [−0.007, +0.027]; T ≤ −2.5: +0.021 [−0.005, +0.048]). There is no
+**The headline is a split result.** On the all-races cohort the full panel — 15 variables, 16 model columns
+(alcohol enters as the specialist's three categories) — is not separable from OST for osteopenia+ (p 0.044,
+but the CI touches zero; the verdict keys on the CI), and beats OST by a small margin for osteoporosis. It beats
+**weight alone** for both (T ≤ −1.0: +0.011 [+0.002, +0.020]; T ≤ −2.5: +0.031 [+0.015, +0.049]). Adding race
+as a predictor (sensitivity, not headline): 0.768 (+0.017 [+0.007, +0.026]) and 0.820 (+0.020 [+0.001, +0.038]).
+The White-only cohort gave 0.747 / 0.786, both not separable. There is no
 `menopause_type` (the specialist ruled it out; menopause is defined only by the no-period-in-12-months
 gate) and no activity variable (arm-only, see below). The pre-rewrite claim of +0.063 [+0.046, +0.082]
 over OST was an artifact of the duplicated respondents.
@@ -202,7 +218,7 @@ specialist's descriptive bands (BMI ×6, calcium ×4, income ×3, sleep ×5, alc
 IU/day) are in `table_one_categories.csv`. Open: antidepressants (item 18, needs an RXQ_RX drug-class
 mapping) and the 5-year prior-fracture window (round-2 R1). Not available: falls (item 19).
 
-`auc_decomposition.csv` separates the two things that changed at once, holding the feature panel and
+`auc_decomposition.csv` (White-only, historical; not regenerated for all races, which has 0 duplicates) separates the two things that changed at once, holding the feature panel and
 the model set fixed and varying only the cycle list and the cohort gate:
 
 | Stage | n | Best AUC | OST | Δ vs OST |
@@ -224,24 +240,24 @@ One-sided p and the percentile CI can look inconsistent on these rows (e.g. p = 
 below zero, so any p above 0.025 puts the 2.5th percentile below zero. The `Verdict` column keys on the
 CI, which is the conservative choice — do not restate a row as positive because its p is under 0.05.
 
-**Optimism** (leaderboard − nested) is +0.005 at T ≤ −1.0 and +0.007 at T ≤ −2.5; it can come out
-negative at 76 events, which is noise, not evidence that nesting improves a model.
+**Optimism** (leaderboard − nested) is 0.000 at T ≤ −1.0 and −0.013 at T ≤ −2.5. The negative value arises
+because the leaderboard lists classifiers only, while nested CV mostly picked Ridge→T. It is not evidence that
+nesting improves a model.
 
 **Body size is very nearly the whole model.** From `model_block_ablation_osteopenia.csv`:
 
 | Block dropped | Vars | AUC | Δ vs full panel |
 |---|---|---|---|
-| body size (`bmi` + `weight_kg`) | 13 | **0.603** | **+0.151 [+0.115, +0.187]** |
-| all menopause / hormone vars | 13 | 0.749 | +0.006 [−0.000, +0.013] |
-| all lifestyle vars (smoking, alcohol) | 13 | 0.756 | −0.001 [−0.004, +0.003] |
-| all history / family vars | 11 | 0.751 | +0.004 [−0.003, +0.011] |
-| *keep only* age + weight (OST inputs) | 2 | 0.739 | +0.016 [−0.000, +0.031] |
-| *keep only* age + bmi | 2 | 0.718 | +0.037 [+0.016, +0.057] |
+| body size (`bmi` + `weight_kg`) | 13 | **0.590** | **+0.166 [+0.145, +0.188]** |
+| all menopause / hormone vars | 13 | 0.758 | −0.000 [−0.003, +0.002] |
+| all lifestyle vars (smoking, alcohol) | 13 | 0.759 | −0.001 [−0.003, +0.001] |
+| all history / family vars | 11 | 0.750 | +0.008 [+0.002, +0.013] |
+| *keep only* age + weight (OST inputs) | 2 | 0.750 | +0.008 [−0.000, +0.015] |
+| *keep only* age + bmi | 2 | 0.726 | +0.031 [+0.020, +0.042] |
 
-Remove body size and the model falls to 0.603. Remove any other block *in its entirety* and nothing
-measurable happens. Age plus weight alone reproduces OST's AUC to three decimals, and the remaining 14
-columns buy +0.016 on top of it — an interval that touches zero, so they do not measurably add to
-OST's two inputs.
+Full panel 0.758 here (all 8 models on the same folds). Remove body size and the model falls to 0.590. Only the
+history/family block (prior fracture, family history) adds a small detectable amount. Age plus weight alone gives
+0.750, essentially OST (0.751), and the remaining 14 columns buy +0.008 on top of it, an interval that touches zero.
 
 Single-variable ablation puts `bmi` at ≈0 while permutation importance ranks it second. That is not a
 contradiction and neither number is wrong — `weight_kg` substitutes for it, so shuffling `bmi` inside a
@@ -249,16 +265,16 @@ model that still has weight costs little, and dropping `bmi` alone costs nothing
 it. Only dropping the pair together shows the block's true worth. **Quote the block ablation, not the
 single-variable row, when asked how much body size matters.**
 
-In the per-predictor table, five of the 16 columns have a 95% CI excluding OR = 1: `weight_kg` 0.51
-(0.39–0.65) per 10 kg, `ever_used_estrogen` 0.59 (0.43–0.76), `poverty_income_ratio` 0.90 (0.82–0.98)
-— protective; and `age` 1.27 (1.07–1.52) per 5 y, `any_prior_fracture` 1.76 (1.20–2.74) — risk.
-`steroid_use` 1.49 (0.98–2.39) and both alcohol categories (none 0.90, 3+ 0.71 vs < 3/day) are `ns`.
-`weight_kg` leads permutation importance by an order of magnitude (+0.2395 LR / +0.1517 RF against
-+0.0239 for the next).
+In the per-predictor table (all races), seven columns have a 95% CI excluding OR = 1: `weight_kg` 0.47
+(0.42–0.54) per 10 kg — protective; `any_prior_fracture` 2.09 (1.60–2.76), family history 1.37 (1.07–1.74),
+`age` 1.22 (1.10–1.35) per 5 y, years since menopause 1.07 (1.02–1.13), PHQ-9 1.10 (1.00–1.20) — risk; and `bmi`
+1.22 (1.02–1.44), a collinearity artifact (r 0.93 with weight). Estrogen (0.88) and income (1.00) are `ns` in
+all races, unlike White-only. `weight_kg` leads permutation importance by an order of magnitude (0.276 LR /
+0.173 RF against 0.010 for prior fracture).
 
-**The `osteoporosis` target is underpowered and `power_gate.csv` says so in advance.** Every analysis
-cohort sits at ~3.1–4.8 events per predictor against the Riley floor of 10 (`RILEY_MIN_EPP`), so it is
-reported as underpowered rather than as a negative finding.
+**The `osteoporosis` target is underpowered and `power_gate.csv` says so in advance.** The base cohort has
+9.75 events per predictor (156 / 16) and the arm cohorts 5.7–8.4, against the Riley floor of 10
+(`RILEY_MIN_EPP`). Osteopenia+ has 85.
 
 **Physical activity is arm-only.** Both activity items are absent for all of 2005–06 (pre-GPAQ
 instrument), so in the headline model they could only enter by imputing a whole cycle — which an
@@ -271,10 +287,10 @@ summed; a domain answered No is a true zero; days 1–7, minutes 10–960. It is
 the 932 women from 2007 on. Arms I, I2 and J were specified from the rewrite plan and the specialist's
 list and added when implemented, after arms C–H had been run.
 
-**All arms (C–J) show no detectable gain.** Vitamin D intake (−0.002), serum 25(OH)D (−0.001),
-rheumatoid arthritis (0.000), PHQ-9 as a binary (−0.001), physical activity (I +0.004 [−0.002, +0.009];
-I2 +0.003 [−0.002, +0.009]), sleep in five bands (J −0.001 [−0.007, +0.006]) and both diabetes
-reclassifications. The C–H nulls were stated in advance, which is what makes them reportable. Arm H
+**Only physical activity adds detectable signal, and it is tiny.** I +0.004 [+0.000, +0.008] and I2 +0.004
+[+0.001, +0.009] (n 2,459) are labelled "Adds signal". No gain from vitamin D intake (−0.001), serum 25(OH)D
+(−0.000), rheumatoid arthritis (−0.001), PHQ-9 as a binary (−0.001), sleep in five bands (J +0.001) or the
+diabetes reclassifications. Site sensitivity: femoral neck only 0.753, total hip only 0.769. The C–H nulls were stated in advance, which is what makes them reportable. Arm H
 (site sensitivity) carries **no delta** — it respecifies the outcome, so its AUC is computed on a
 different label and a different set of rows than the headline, and subtracting the two would compare
 two different questions.
@@ -297,9 +313,10 @@ why there is no README in `outputs/` to drift out of sync. Tiers:
   `model_variable_ablation_*.csv`, `model_block_ablation_*.csv`, `calibration_*.png`,
   `referral_table.csv`, `threshold_sweep.csv`, `model_leaderboard_*.csv`, `prespecified_arms.csv`,
   `temporal_validation.csv` (step 15: train 2005–2014, test once on `TEMPORAL_TEST_CYCLE` =
-  2017_2020, model choice by CV on the training cycles only. Test AUC 0.735 / 0.793. Calibration is
-  from an *unweighted* LR and shows under-prediction, 0.582 predicted vs 0.640 observed, because
-  osteopenia+ prevalence rises across cycles. Quote the train-selected row, not the best test row).
+  2017_2020, model choice by CV on the training cycles only. Train 1,948, test 872. Train-selected models: RF→T 0.733
+  vs OST 0.753, −0.020 [−0.035, −0.004], **OST better**; Ridge→T 0.805 vs 0.782, not separable. Unweighted LR
+  0.762 / 0.802, calibration slope 1.01, 50.3% predicted vs 53.1% observed. Quote the train-selected row,
+  not the best test row).
 - **METHODS** — defends a methodological choice if challenged: `power_gate.csv`, `rf_leaf_tuning.csv`,
   `auc_decomposition.csv`.
 - **DIAGNOSTIC** — `coefficient_diagnostics.csv`. A leak and sign-error detector, in standardised units
@@ -335,7 +352,7 @@ sf_26-27/
   archive/                                 # superseded scratch scripts and run logs
 ```
 
-`data/processed/analysis_cohort_postmenopausal.csv` (1,111 × 119) is the only file the script writes
+`data/processed/analysis_cohort_postmenopausal.csv` (2,820 × 136; White-only copy in `outputs/white_only/`) is the only file the script writes
 outside `outputs/` and the download caches, and it is the current analysis input. **Every other file in
 `data/processed/` is pre-rewrite and scored on the duplicated cohort** — `option_b_v4_final.csv` (the
 old preferred input), `nhanes_osteoporosis_cleaned.csv`, `option_b_v3_allcycles.csv`,

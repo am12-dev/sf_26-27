@@ -1,0 +1,143 @@
+
+==============================================================================
+  STEP 5: DIETARY SUPPLEMENT TOTALS (DSQTOT)
+==============================================================================
+  2007_2008: 10,149 respondents in a supplement file
+  2009_2010: 10,537 respondents in a supplement file
+  2013_2014: 10,175 respondents in a supplement file
+  2017_2020: 15,560 respondents in a supplement file
+  NOTE: 2005_2006 has no DSQTOT release, so supplement intake is unobserved — not zero — for that cycle.
+
+==============================================================================
+  STEP 5b: DAY-2 DIETARY RECALL (DR2TOT)
+==============================================================================
+  2005_2006: 9,950 day-2 recalls  (no DR2TVD in this release)
+  2007_2008: 9,762 day-2 recalls
+  2009_2010: 10,253 day-2 recalls
+  2013_2014: 9,813 day-2 recalls
+  2017_2020: 14,300 day-2 recalls
+
+==============================================================================
+  STEP 1: LOAD AND DECODE NHANES CYCLES
+==============================================================================
+  2005_2006: 10,348 respondents, 52 decoded columns
+  2007_2008: 10,149 respondents, 70 decoded columns
+  2009_2010: 10,537 respondents, 70 decoded columns
+  2013_2014: 10,175 respondents, 71 decoded columns
+  2017_2020: 15,560 respondents, 63 decoded columns
+  TOTAL   : 56,769 respondents across 5 cycles
+
+==============================================================================
+  ALL-RACES COHORT FILTERS (no race restriction)
+==============================================================================
+  respondents                   56,769
+  female                        28,644
+  aged 50-65                     4,317
+  femoral-neck DXA result        3,318
+
+==============================================================================
+  STEP 2b: DUPLICATE-RESPONDENT AUDIT
+==============================================================================
+  rows with a complete physical fingerprint : 3,306
+  rows sharing a fingerprint with another   : 0
+  OK — no respondent appears twice.
+
+==============================================================================
+  STEP 3: T-SCORES AND OUTCOME LABELS
+==============================================================================
+  mean T-score -0.896   median age 58
+  T <= -1.0: 1,627   T <= -2.5: 166
+
+==============================================================================
+  MENOPAUSE GATE (same rule, no published-count asserts)
+==============================================================================
+  postmenopausal kept 2,820   still cycling 357   unknown 141
+
+==============================================================================
+  STEP 6: MENOPAUSE VARIABLES
+==============================================================================
+  years_since_menopause coverage 2,756
+  NOTE age = age_at_menopause + years_since_menopause exactly, so age_at_menopause is descriptive only and never enters the feature set.
+  oestrogen ever-use 938 / never 1863 / unknown 19
+  duration recorded for 619 of 938 ever-users (66%), median 4.0 y. 2017_2020 records no duration quantity at all.
+
+==============================================================================
+  STEP 7: DERIVED VARIABLES
+==============================================================================
+  phq9_score coverage 2,815 of 2,820   median 2   mean 3.95   >= 10: 343 (12.2%)
+  sleep_hrs coverage 2,807   median 7.0
+  fingerprint matches 2017_2020 <-> 2017_2018 : 567
+  of those carrying a serum value             : 550
+  serum 25(OH)D coverage 1837 -> 2387  (missing 983 -> 433)
+  total_calcium_mg coverage 2,412   total_vitd_mcg 2,412
+  met_min_week coverage 2,470   median 600   max 47760   (2005_2006 has no GPAQ items: 0 observed)
+  alcohol_drinks_day coverage 2,408 (non-drinkers set to 0, not imputed)
+
+==============================================================================
+  COHORT BY RACE/ETHNICITY
+==============================================================================
+                      n  osteopenia_plus  osteoporosis  mean_T  mean_weight  pct_osteopenia_plus  pct_osteoporosis
+race                                                                                                              
+NH White           1111              645            76   -1.14        76.49                 58.1               6.8
+NH Black            660              204            18   -0.44        83.78                 30.9               2.7
+Mexican American    441              237            16   -0.98        73.76                 53.7               3.6
+Other Hispanic      315              162            17   -0.99        72.80                 51.4               5.4
+Other/Multiracial   293              205            29   -1.42        64.51                 70.0               9.9
+
+==============================================================================
+  NESTED CV, ALL RACES — Osteopenia+ (T<=-1.0)
+==============================================================================
+
+  [A: same 16 inputs] Osteopenia+ (T<=-1.0): n 2,820  events 1,453  nested AUC 0.757
+    model chosen per outer fold: ['Elastic Net Logistic Regression', 'Ridge -> t_score', 'Ridge -> t_score', 'Elastic Net Logistic Regression', 'LightGBM -> t_score']
+    vs OST  0.2x(weight-age)    0.751   delta +0.007 [-0.001, +0.014]   not separable
+    vs Weight alone             0.746   delta +0.011 [+0.002, +0.020]   model better
+            Group    n  Events  Model AUC (pooled OOF)  OST AUC
+         NH White 1111     645                   0.750    0.739
+         NH Black  660     204                   0.764    0.768
+ Mexican American  441     237                   0.702    0.692
+   Other Hispanic  315     162                   0.754    0.744
+Other/Multiracial  293     205                   0.715    0.738
+
+  [B: 16 inputs + race] Osteopenia+ (T<=-1.0): n 2,820  events 1,453  nested AUC 0.768
+    model chosen per outer fold: ['Ridge -> t_score', 'Ridge -> t_score', 'Ridge -> t_score', 'LightGBM -> t_score', 'LightGBM -> t_score']
+    vs OST  0.2x(weight-age)    0.751   delta +0.017 [+0.007, +0.026]   model better
+    vs Weight alone             0.746   delta +0.021 [+0.011, +0.032]   model better
+            Group    n  Events  Model AUC (pooled OOF)  OST AUC
+         NH White 1111     645                   0.751    0.739
+         NH Black  660     204                   0.760    0.768
+ Mexican American  441     237                   0.702    0.692
+   Other Hispanic  315     162                   0.757    0.744
+Other/Multiracial  293     205                   0.707    0.738
+
+==============================================================================
+  NESTED CV, ALL RACES — Osteoporosis (T<=-2.5)
+==============================================================================
+
+  [A: same 16 inputs] Osteoporosis (T<=-2.5): n 2,820  events 156  nested AUC 0.822
+    model chosen per outer fold: ['Ridge -> t_score', 'Ridge -> t_score', 'Ridge -> t_score', 'LightGBM -> t_score', 'Ridge -> t_score']
+    vs OST  0.2x(weight-age)    0.800   delta +0.021 [+0.008, +0.035]   model better
+    vs Weight alone             0.791   delta +0.031 [+0.015, +0.049]   model better
+            Group    n  Events  Model AUC (pooled OOF)  OST AUC
+         NH White 1111      76                   0.797    0.780
+         NH Black  660      18                   0.936    0.924
+ Mexican American  441      16                   0.825    0.797
+   Other Hispanic  315      17                   0.785    0.746
+Other/Multiracial  293      29                   0.729    0.705
+
+  [B: 16 inputs + race] Osteoporosis (T<=-2.5): n 2,820  events 156  nested AUC 0.820
+    model chosen per outer fold: ['Ridge -> t_score', 'Ridge -> t_score', 'Ridge -> t_score', 'LightGBM -> t_score', 'Ridge -> t_score']
+    vs OST  0.2x(weight-age)    0.800   delta +0.020 [+0.001, +0.038]   model better
+    vs Weight alone             0.791   delta +0.030 [+0.010, +0.051]   model better
+            Group    n  Events  Model AUC (pooled OOF)  OST AUC
+         NH White 1111      76                   0.803    0.780
+         NH Black  660      18                   0.923    0.924
+ Mexican American  441      16                   0.831    0.797
+   Other Hispanic  315      17                   0.773    0.746
+Other/Multiracial  293      29                   0.713    0.705
+
+==============================================================================
+  DONE
+==============================================================================
+  Published NH White nested AUCs for reference: 0.747 (T<=-1.0), 0.786 (T<=-2.5)
+  Tables written to outputs\all_races

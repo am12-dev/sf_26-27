@@ -1,6 +1,6 @@
 """Early osteoporosis risk detection without a DXA scan — NHANES 2005-March 2020.
 
-Predicts low bone mass in postmenopausal non-Hispanic White women aged 50-65 from
+Predicts low bone mass in postmenopausal women of all races aged 50-65 from
 routinely available survey, examination and laboratory variables, with the DXA-derived
 measurements the model is meant to replace held strictly out of the feature set.
 
@@ -17,7 +17,8 @@ WHAT CHANGED IN THIS REWRITE, AND WHY IT MATTERS
    physical fingerprint so the defect cannot come back silently.
    Cohort consequence: 1,484 -> 1,308 with a femoral-neck DXA.
 
-2. The cohort is now postmenopausal only (n = 1,111). 156 still-cycling women and 41
+2. The cohort is postmenopausal only (White-only n = 1,111; all races n = 2,820). In the
+   White-only cohort 156 still-cycling women and 41
    whose status cannot be determined are excluded, and they are NOT the same group —
    the 41 are unknown, not premenopausal, and must never be described as such.
 
@@ -121,16 +122,23 @@ DAY2_URLS = [
     ('2017_2020', 'P_DR2TOT', 'https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_DR2TOT.xpt'),
 ]
 
+# --- cohort definition. RACE_FILTER = None is the all-races analysis cohort (Dec 2026);
+# 'non-hispanic white' restores the original White-only cohort, whose outputs are kept in
+# outputs/white_only/. The checkpoint counts follow the setting automatically. ---
+RACE_FILTER = None
+_COUNTS = {   # (with femoral-neck DXA, still cycling, status unknown, postmenopausal)
+    None:                 (3318, 357, 141, 2820),
+    'non-hispanic white': (1308, 156, 41, 1111),
+}
 # --- cohort checkpoints. These are asserts on purpose: they pin the published cohort. ---
-N_DXA_COHORT      = 1308    # women 50-65, NH White, with a femoral-neck DXA result
-N_POSTMENOPAUSAL  = 1111    # the analysis cohort (Q3)
-N_STILL_CYCLING   = 156     # excluded: reported a period in the last 12 months
-N_MENO_UNKNOWN    = 41      # excluded: menopausal status undeterminable
+N_DXA_COHORT, N_STILL_CYCLING, N_MENO_UNKNOWN, N_POSTMENOPAUSAL = _COUNTS[RACE_FILTER]
 
 T_OSTEOPENIA   = -1.0
 T_OSTEOPOROSIS = -2.5
 
-# NHANES III young-adult non-Hispanic White female reference (Looker et al.)
+# NHANES III young-adult non-Hispanic White female reference (Looker et al.). ISCD
+# recommends this single reference for women of every race/ethnicity in the US, so the
+# all-races cohort uses it unchanged.
 FEMORAL_NECK_MEAN, FEMORAL_NECK_SD = 0.858, 0.120
 TOTAL_HIP_MEAN,    TOTAL_HIP_SD    = 0.942, 0.122
 
@@ -442,18 +450,20 @@ def load_and_merge_cycles():
 # ================================================================================
 
 def apply_filters(df):
-    """Non-Hispanic White women aged 50-65 with a femoral-neck DXA result."""
+    """Women aged 50-65 with a femoral-neck DXA result (all races unless RACE_FILTER)."""
     print_section('STEP 2: COHORT FILTERS')
     n0 = len(df)
     df = df[df['RIAGENDR'].astype(str).str.lower().isin(['female', '2'])].copy()
     n1 = len(df)
-    df = df[df['RIDRETH1'].astype(str).str.lower().isin(['non-hispanic white', '3'])].copy()
+    if RACE_FILTER == 'non-hispanic white':
+        df = df[df['RIDRETH1'].astype(str).str.lower().isin(['non-hispanic white', '3'])].copy()
     n2 = len(df)
     df = df[(df['RIDAGEYR'] >= 50) & (df['RIDAGEYR'] <= 65)].copy()
     n3 = len(df)
     df = df[df['DXXNKBMD'].notna()].copy()
     n4 = len(df)
-    for label, n in [('respondents', n0), ('female', n1), ('non-Hispanic White', n2),
+    for label, n in [('respondents', n0), ('female', n1),
+                     ('non-Hispanic White' if RACE_FILTER else 'all races', n2),
                      ('aged 50-65', n3), ('femoral-neck DXA result', n4)]:
         print(f"  {label:<28} {n:>7,}")
     assert n4 == N_DXA_COHORT, (
@@ -1893,7 +1903,8 @@ def evaluate_target(X, df, target, target_label, n_events, tag):
                      'Delta vs comparator': round(d, 3),
                      '95% CI': f"[{lo:+.3f}, {hi:+.3f}]",
                      'p (one-sided)': round(p, 4),
-                     'Verdict': 'Beats comparator' if beats else 'Not separable'})
+                     'Verdict': 'Beats comparator' if beats else
+                                ('Comparator better' if hi < 0 else 'Not separable')})
         print(f"  vs {ref_name:<24} {ref_auc:.3f}   delta {d:+.3f} "
               f"[{lo:+.3f}, {hi:+.3f}]   {'BEATS' if beats else 'not separable'}")
 
@@ -2153,7 +2164,8 @@ def temporal_validation(X, df, test_cycle=TEMPORAL_TEST_CYCLE, seed=SEED):
                          'Model': scorer, 'Test AUC': round(roc_auc_score(y_te, s), 3),
                          'OST test AUC': round(roc_auc_score(y_te, ost), 3),
                          'Delta vs OST': round(d, 3), '95% CI': f"[{lo:+.3f}, {hi:+.3f}]",
-                         'Verdict': 'Beats OST' if lo > 0 else 'Not separable',
+                         'Verdict': 'Beats OST' if lo > 0 else
+                                    ('OST better' if hi < 0 else 'Not separable'),
                          'Mean predicted': np.nan, 'Observed': np.nan,
                          'Calibration slope': np.nan, 'Brier': np.nan,
                          'Brier (constant)': np.nan})

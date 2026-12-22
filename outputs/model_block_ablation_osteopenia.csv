@@ -1,7 +1,7 @@
 Test,Variables in model,Full panel AUC,Reduced AUC,Delta AUC,95% CI,p (one-sided),Primary model,Full panel better
-drop body size (bmi + weight_kg),13,0.755,0.603,0.151,"[+0.115, +0.187]",0.0,Ridge -> t_score,True
-drop all menopause/hormone vars,13,0.755,0.749,0.006,"[-0.000, +0.013]",0.042,Ridge -> t_score,False
-drop all lifestyle vars,13,0.755,0.756,-0.001,"[-0.004, +0.003]",0.664,Ridge -> t_score,False
-drop all history/family vars,11,0.755,0.751,0.004,"[-0.003, +0.011]",0.146,Ridge -> t_score,False
-KEEP only age + weight (OST inputs),2,0.755,0.739,0.016,"[-0.000, +0.031]",0.028,Ridge -> t_score,False
-KEEP only age + bmi,2,0.755,0.718,0.037,"[+0.016, +0.057]",0.0,Ridge -> t_score,True
+drop body size (bmi + weight_kg),13,0.758,0.59,0.166,"[+0.145, +0.188]",0.0,Ridge -> t_score,True
+drop all menopause/hormone vars,13,0.758,0.758,-0.0,"[-0.003, +0.002]",0.54,Ridge -> t_score,False
+drop all lifestyle vars,13,0.758,0.759,-0.001,"[-0.003, +0.001]",0.882,Ridge -> t_score,False
+drop all history/family vars,11,0.758,0.75,0.008,"[+0.002, +0.013]",0.006,Ridge -> t_score,True
+KEEP only age + weight (OST inputs),2,0.758,0.75,0.008,"[-0.000, +0.015]",0.03,Ridge -> t_score,False
+KEEP only age + bmi,2,0.758,0.726,0.031,"[+0.020, +0.042]",0.0,Ridge -> t_score,True

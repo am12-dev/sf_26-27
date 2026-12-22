@@ -1,0 +1,21 @@
+Variant,Target,Group,n,Events,Model AUC (pooled OOF),OST AUC
+A: same 16 inputs,Osteopenia+ (T<=-1.0),NH White,1111,645,0.75,0.739
+A: same 16 inputs,Osteopenia+ (T<=-1.0),NH Black,660,204,0.764,0.768
+A: same 16 inputs,Osteopenia+ (T<=-1.0),Mexican American,441,237,0.702,0.692
+A: same 16 inputs,Osteopenia+ (T<=-1.0),Other Hispanic,315,162,0.754,0.744
+A: same 16 inputs,Osteopenia+ (T<=-1.0),Other/Multiracial,293,205,0.715,0.738
+B: 16 inputs + race,Osteopenia+ (T<=-1.0),NH White,1111,645,0.751,0.739
+B: 16 inputs + race,Osteopenia+ (T<=-1.0),NH Black,660,204,0.76,0.768
+B: 16 inputs + race,Osteopenia+ (T<=-1.0),Mexican American,441,237,0.702,0.692
+B: 16 inputs + race,Osteopenia+ (T<=-1.0),Other Hispanic,315,162,0.757,0.744
+B: 16 inputs + race,Osteopenia+ (T<=-1.0),Other/Multiracial,293,205,0.707,0.738
+A: same 16 inputs,Osteoporosis (T<=-2.5),NH White,1111,76,0.797,0.78
+A: same 16 inputs,Osteoporosis (T<=-2.5),NH Black,660,18,0.936,0.924
+A: same 16 inputs,Osteoporosis (T<=-2.5),Mexican American,441,16,0.825,0.797
+A: same 16 inputs,Osteoporosis (T<=-2.5),Other Hispanic,315,17,0.785,0.746
+A: same 16 inputs,Osteoporosis (T<=-2.5),Other/Multiracial,293,29,0.729,0.705
+B: 16 inputs + race,Osteoporosis (T<=-2.5),NH White,1111,76,0.803,0.78
+B: 16 inputs + race,Osteoporosis (T<=-2.5),NH Black,660,18,0.923,0.924
+B: 16 inputs + race,Osteoporosis (T<=-2.5),Mexican American,441,16,0.831,0.797
+B: 16 inputs + race,Osteoporosis (T<=-2.5),Other Hispanic,315,17,0.773,0.746
+B: 16 inputs + race,Osteoporosis (T<=-2.5),Other/Multiracial,293,29,0.713,0.705

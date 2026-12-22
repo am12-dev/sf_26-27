@@ -1,7 +1,7 @@
 Score,Top fraction flagged,Sensitivity,DXAs ordered,Cases found,Missed,PPV,Scans per case
-Nested CV out-of-fold rank (not a probability),0.50,64.3%,556,415,230,74.6%,1.34
-Nested CV out-of-fold rank (not a probability),0.40,54.0%,446,348,297,78.0%,1.28
-Nested CV out-of-fold rank (not a probability),0.35,48.2%,390,311,334,79.7%,1.25
-Nested CV out-of-fold rank (not a probability),0.30,43.6%,335,281,364,83.9%,1.19
-Nested CV out-of-fold rank (not a probability),0.25,37.7%,280,243,402,86.8%,1.15
-Nested CV out-of-fold rank (not a probability),scan all,100.0%,1111,645,0,58.1%,1.72
+Nested CV out-of-fold rank (not a probability),0.50,68.2%,1410,991,462,70.3%,1.42
+Nested CV out-of-fold rank (not a probability),0.40,57.5%,1130,836,617,74.0%,1.35
+Nested CV out-of-fold rank (not a probability),0.35,51.1%,990,743,710,75.1%,1.33
+Nested CV out-of-fold rank (not a probability),0.30,45.4%,850,659,794,77.5%,1.29
+Nested CV out-of-fold rank (not a probability),0.25,38.8%,705,564,889,80.0%,1.25
+Nested CV out-of-fold rank (not a probability),scan all,100.0%,2820,1453,0,51.5%,1.94
