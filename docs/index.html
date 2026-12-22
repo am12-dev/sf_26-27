@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bone Density Research Explorer</title>
+<style>
+:root{--ink:#142c39;--muted:#49616d;--teal:#087e80;--dark:#103344;--paper:#f3f7f6;--line:#ccdadb;--gold:#a75b17;--white:#fff;--soft:#d9efeb}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}a{color:#056d71}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #c47a22;outline-offset:3px}.wrap{max-width:1160px;margin:auto;padding:0 28px}.top{background:var(--dark);color:white}.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-top:17px;padding-bottom:17px}.brand{font-weight:750;letter-spacing:.02em}.navlinks{display:flex;gap:18px;flex-wrap:wrap}.nav a{color:#d8ebeb;text-decoration:none;font-size:.9rem}.nav a:hover{text-decoration:underline}.hero{background:linear-gradient(120deg,#103344,#155866);color:white;padding:55px 0 48px}.hero-grid{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:32px}.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:var(--teal)}.hero .eyebrow{color:#9de0d4}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2.25rem,5vw,4.4rem);line-height:1.06;letter-spacing:-.055em;margin:12px 0 18px}h2{font-size:clamp(1.65rem,3vw,2.4rem);line-height:1.2;letter-spacing:-.035em;margin-bottom:12px}h3{font-size:1.18rem;line-height:1.3;margin-bottom:9px}.hero p{color:#e1eeee;font-size:1.12rem;max-width:680px}.hero-art{width:100%;max-height:245px}.pill{display:inline-block;border-radius:99px;padding:5px 12px;font-size:.8rem;font-weight:700;background:var(--soft);color:#145e5d}.hero .pill{background:#245e68;color:#d3f6ef}.btn{display:inline-block;background:var(--teal);color:white;text-decoration:none;border:0;border-radius:9px;padding:11px 17px;font:inherit;font-weight:700;cursor:pointer}.hero .btn{background:#a3e3d7;color:#123d42}.notice{background:#fff4df;border-bottom:1px solid #e8d3a8;color:#664310;padding:10px 0;font-size:.9rem}.notice .wrap{display:flex;gap:10px;align-items:baseline}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 0}.metric,.card{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #163b4610}.metric{padding:17px 19px}.metric strong{display:block;font-size:2rem;line-height:1.2;color:var(--teal);letter-spacing:-.05em}.metric span,.muted{color:var(--muted);font-size:.9rem}.section{padding-top:43px;scroll-margin-top:15px}.lead{color:var(--muted);max-width:850px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{padding:23px;min-width:0}.card p:last-child{margin-bottom:0}label{display:block;font-weight:650;margin:12px 0 4px}input,select{font:inherit;color:var(--ink);background:white;border:1px solid #9eb5b8;border-radius:8px;padding:9px 10px;max-width:100%;width:100%}input[type=range]{padding:0;accent-color:var(--teal)}input[type=file]{font-size:.87rem}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.score{padding:18px;background:#e5f3ef;border-radius:12px;margin-top:18px}.score strong{font-size:2.15rem;display:block;line-height:1.2}.score p{margin:6px 0 0}.bartrack{height:12px;border-radius:20px;background:#e3ebeb;overflow:hidden}.barfill{height:100%;border-radius:20px;background:var(--teal)}.barfill.alt{background:#718b99}.barrow{margin:13px 0}.barlabel{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;margin-bottom:4px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--teal);margin-right:5px}.dot.alt{background:#718b99}table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}.tablewrap{overflow:auto}.wide{grid-column:1/-1}details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700}ul{padding-left:22px}li{margin:4px 0}.small{font-size:.86rem;color:var(--muted)}.callout{border-left:4px solid var(--teal);padding:12px 16px;background:#e5f3ef;border-radius:0 10px 10px 0}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.step{background:#e9f1f0;border-radius:12px;padding:14px}.step strong{display:block;color:var(--teal)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e9f1f0;padding:13px;border-radius:8px;font-size:.85rem}footer{margin-top:44px;padding:25px 0;background:var(--dark);color:#d5e7e7;font-size:.87rem}button.secondary{background:#e4efee;color:#174a50}button:disabled{opacity:.5;cursor:default}
+@media(max-width:760px){.hero-grid,.grid{grid-template-columns:1fr}.hero-art{display:none}.metrics{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr}.wrap{padding:0 16px}.hero{padding:35px 0}.card{padding:17px}.navlinks{gap:11px}.section{padding-top:32px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Tab navigation */
+[hidden]{display:none!important}
+.tabbed .nav{align-items:center}
+.tabbed .navlinks{gap:5px}
+.tabbed .navlinks a{padding:8px 12px;border-radius:8px;color:#d8ebeb;font-weight:650}
+.tabbed .navlinks a[aria-selected="true"]{background:#a3e3d7;color:#123d42}
+.tabbed .navlinks a:hover{text-decoration:none;background:#285463}
+.tabbed .navlinks a[aria-selected="true"]:hover{background:#a3e3d7}
+.tabbed .hero{padding:25px 0}
+.tabbed .hero-grid{grid-template-columns:1fr auto;gap:20px}
+.tabbed .hero h1{font-size:clamp(1.8rem,4vw,3rem);margin:5px 0 0}
+.tabbed .hero p,.tabbed .hero .btn,.tabbed .hero-art{display:none}
+.tabbed .metrics{margin-top:20px}
+.tabbed .section{padding-top:25px;min-height:45vh}
+.tabbed .section:focus{outline:none}
+.tabbed .section:focus-visible{outline:3px solid #c47a22;outline-offset:5px}
+@media(max-width:760px){.tabbed .navlinks{width:100%;flex-wrap:nowrap;overflow-x:auto;padding:3px 2px 7px}.tabbed .navlinks a{white-space:nowrap}.tabbed .hero{padding:17px 0}}
+
+/* Black and violet theme */
+:root{color-scheme:dark;--ink:#f3f1f8;--muted:#b9b4c7;--teal:#b9a1ff;--dark:#0b0a10;--paper:#111016;--line:#383342;--gold:#e5b575;--white:#1b1922;--soft:#33264f}
+body{background:var(--paper);color:var(--ink)}
+.top,footer{background:#08080c}
+.hero{background:linear-gradient(115deg,#0b0a10 10%,#211833 65%,#352353 100%)}
+.hero .eyebrow,.hero .pill{color:#d3c3ff}
+.hero .pill{background:#372852}
+.hero p{color:#d2cce0}
+.nav a,.tabbed .navlinks a{color:#d3cde0}
+.tabbed .navlinks a[aria-selected="true"],.tabbed .navlinks a[aria-selected="true"]:hover,.hero .btn{background:#b9a1ff;color:#171024}
+.tabbed .navlinks a:hover{background:#2b233b}
+.tabbed .navlinks a[aria-selected="true"]:hover{background:#cbb9ff}
+.card,.metric{background:#1b1922;border-color:var(--line);box-shadow:0 4px 16px #0003}
+.metric strong,.eyebrow,.step strong{color:#b9a1ff}
+.pill{background:#33264f;color:#d9cbff}
+.notice{background:#241d2e;border-color:#493854;color:#e8d5f5}
+input,select{background:#121119;color:var(--ink);border-color:#51495e}
+.score,.callout,.step,pre{background:#262034;color:var(--ink)}
+.callout{border-left-color:#b9a1ff}
+.bartrack{background:#35303f}
+.barfill{background:#b19aff}
+.barfill.alt,.dot.alt{background:#817b92}
+.dot{background:#b19aff}
+.btn{background:#b9a1ff;color:#171024}
+button.secondary{background:#33264f;color:#e4d9ff}
+a{color:#c3adff}
+footer{color:#b9b4c7}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.tabbed .section:focus-visible{outline-color:#d1baff}
+.hero-art{filter:hue-rotate(65deg)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap nav"><div class="brand">◈ Bone Density Research</div><nav class="navlinks" aria-label="Main navigation"><a href="#explorer">Explorer</a><a href="#results">Results</a><a href="#methods">Methods</a><a href="#groups">Subgroups</a><a href="#audit">Data audit</a><a href="#release">Release</a></nav></div></header>
+<div class="hero"><div class="wrap hero-grid"><div><span class="pill">Research demonstration</span><h1>Early signals of low bone density</h1><p>Explore a study of whether routine information can help identify postmenopausal women who may have low hip bone density before a DXA scan.</p><a class="btn" href="#explorer">Explore the study tool ↓</a></div>
+<svg class="hero-art" viewBox="0 0 360 260" role="img" aria-label="Abstract illustration of a bone cross-section"><defs><pattern id="mesh" width="28" height="26" patternUnits="userSpaceOnUse"><path d="M0 13L14 0 28 13 14 26Z M0 13H28 M14 0V26" fill="none" stroke="#78cfc4" stroke-width="1.7" opacity=".65"/></pattern><clipPath id="bone"><path d="M69 168 C44 147 47 116 67 98 C81 84 94 85 111 93 C132 104 142 100 161 84 L218 38 C244 17 280 28 294 53 C313 87 292 118 262 129 L202 148 C182 155 174 166 165 184 L144 226 C131 250 96 246 86 220 Z"/></clipPath></defs><g clip-path="url(#bone)"><rect width="360" height="260" fill="#216974"/><rect width="360" height="260" fill="url(#mesh)"/></g><path d="M69 168 C44 147 47 116 67 98 C81 84 94 85 111 93 C132 104 142 100 161 84 L218 38 C244 17 280 28 294 53 C313 87 292 118 262 129 L202 148 C182 155 174 166 165 184 L144 226 C131 250 96 246 86 220 Z" fill="none" stroke="#a3e3d7" stroke-width="4"/></svg></div></div>
+<div class="notice"><div class="wrap"><strong>Research only.</strong><span>This site cannot diagnose osteoporosis or recommend a scan. The explorer reproduces the repository’s temporal logistic models and includes the OST benchmark.</span></div></div>
+<main class="wrap">
+<div class="metrics" id="studyMetrics" aria-label="Study highlights"><div class="metric"><strong>1,111</strong><span>Women in primary cohort</span></div><div class="metric"><strong>0.747</strong><span>Nested AUC · low bone density</span></div><div class="metric"><strong>0.786</strong><span>Nested AUC · osteoporosis</span></div><div class="metric"><strong>176</strong><span>Duplicate records identified</span></div></div>
+<section class="section" id="explorer"><div class="eyebrow">01 / Interactive explorer</div><h2>Explore the research model</h2><p class="lead">Two unweighted logistic regressions reproduce the repository’s temporal-validation setup. Change the example inputs to see estimated probabilities for the two hip DXA outcomes.</p>
+<div class="grid"><div class="card"><h3>Example inputs</h3><p class="small">Use fictional values. Leave optional fields blank for the training-set median. The study population was postmenopausal non-Hispanic White women aged 50–65.</p>
+<div class="fields"><div><label for="age">Age (years)</label><input id="age" type="number" min="50" max="65" step="1" value="58"></div><div><label for="weight">Weight (kg)</label><input id="weight" type="number" min="25" max="250" step=".1" value="72"></div><div><label for="bmi">BMI (kg/m²)</label><input id="bmi" type="number" min="10" max="80" step=".1" value="28"></div><div><label for="years">Years since menopause</label><input id="years" type="number" min="0" max="65" step="1" value="10"></div><div><label for="income">Income-to-poverty ratio</label><input id="income" type="number" min="0" max="5" step=".01" value="3"></div><div><label for="phq">PHQ-9 score</label><input id="phq" type="number" min="0" max="27" step="1" value="3"></div><div><label for="sleep">Sleep (hours)</label><input id="sleep" type="number" min="0" max="24" step=".5" value="7"></div><div><label for="alcohol">Drinks per drinking day</label><select id="alcohol"><option value="0">None</option><option value="1" selected>1–2</option><option value="3">3 or more</option><option value="">Unknown</option></select></div></div>
+<details style="margin-top:15px" open><summary>History and other inputs</summary><div class="fields" id="historyFields"></div></details><button id="resetModel" class="btn secondary">Reset example</button></div>
+<div class="card"><h3>Research estimates</h3><div aria-live="polite"><div class="score"><span class="eyebrow">Low density or worse</span><strong id="lowProb">—</strong><div class="bartrack"><div id="lowBar" class="barfill"></div></div><p class="small">Hip T-score ≤ −1.0</p></div><div class="score"><span class="eyebrow">Osteoporosis</span><strong id="opProb">—</strong><div class="bartrack"><div id="opBar" class="barfill"></div></div><p class="small">Hip T-score ≤ −2.5</p></div><p id="modelStatus" class="small"></p></div>
+<div class="callout"><strong>Research use only.</strong><br>These estimates are not a diagnosis or a recommendation for DXA. They have not been validated for individual clinical use.</div>
+<h3 style="margin-top:20px">OST benchmark</h3><div id="score" class="score" aria-live="polite"><span class="eyebrow">Continuous OST score</span><strong id="scoreValue">—</strong><p id="scoreText"></p></div><p class="small" style="margin-top:12px">OST = 0.2 × (weight in kg − age). Lower scores indicate higher estimated risk. A cutoff below 2 is a commonly used example.</p>
+<details><summary>About these models</summary><p>The browser models use the repository’s median imputation, standard scaling and unweighted L2 logistic regression. They were fitted on 847 women from earlier cycles. The 264 women in 2017–March 2020 were held out for evaluation. These models differ from the nested model-selection procedure reported in the results section.</p><p>Separate models can occasionally produce internally inconsistent estimates. Both outputs should be interpreted with caution. Missing inputs use training medians.</p></details></div></div></section>
+<section class="section" id="results"><div class="eyebrow">02 / Results</div><h2>Compare study performance</h2><p class="lead">Reported nested cross-validation results for the primary non-Hispanic White cohort. Differences versus OST were not statistically distinguishable from zero.</p>
+<div class="grid"><div class="card"><h3>Discrimination (AUC)</h3><div class="legend"><span><i class="dot"></i>Study model</span><span><i class="dot alt"></i>OST</span></div><div id="aucBars"></div><p class="small">Scale runs from 0 to 1. AUC of 0.5 represents chance ranking.</p></div>
+<div class="card"><h3>Difference versus OST</h3><table><thead><tr><th>Outcome</th><th>Gain and 95% CI</th></tr></thead><tbody><tr><td>Low bone density or worse</td><td>+0.008 [−0.008, +0.025]</td></tr><tr><td>Osteoporosis</td><td>+0.007 [−0.016, +0.030]</td></tr></tbody></table><p class="small" style="margin-top:12px">Both intervals include zero. Formal equivalence would require a prespecified margin and an equivalence test.</p><button class="btn secondary" id="downloadResults">Download reported results (CSV)</button></div>
+<div class="card"><h3>Referral threshold examples</h3><p class="small">Reported out-of-fold calibrated random forest examples for low bone density. These thresholds describe the study forest, separate from the logistic explorer. Choose a reported threshold to view its aggregate trade-off.</p><label for="threshold">Predicted probability threshold</label><select id="threshold"><option value="40">40%</option><option value="50">50%</option></select><div class="score" aria-live="polite"><strong id="thresholdValue"></strong><p id="thresholdText"></p></div><p class="small" style="margin-top:10px">These are retrospective counts and percentages. They do not establish a safe referral threshold.</p></div>
+<div class="card"><h3>Temporal validation</h3><p>Training on earlier cycles and testing on 2017–March 2020 gave AUCs of <b>0.735</b> for low bone density and <b>0.793</b> for osteoporosis.</p><div class="barrow"><div class="barlabel"><span>Predicted low bone density</span><b>58.2%</b></div><div class="bartrack"><div class="barfill alt" style="width:58.2%"></div></div></div><div class="barrow"><div class="barlabel"><span>Observed low bone density</span><b>64.0%</b></div><div class="bartrack"><div class="barfill" style="width:64%"></div></div></div><p class="small">The difference suggests calibration should be checked in new settings.</p></div><div class="card wide"><h3>Calibration plot from the repository</h3><p class="small">This plot compares raw and sigmoid-calibrated random forests using out-of-fold predictions. It describes the study’s forest, while the explorer uses logistic regression.</p><img src="calibration_curve.png" alt="Study calibration curves comparing predicted probabilities with observed fractions for raw and calibrated random forests" style="display:block;max-width:100%;width:560px;margin:auto"></div></div></section>
+<section class="section" id="methods"><div class="eyebrow">03 / Study design</div><h2>How the research was conducted</h2>
+<div class="card"><div class="steps"><div class="step"><strong>56,769</strong>NHANES respondents across selected cycles</div><div class="step"><strong>1,308</strong>Women in age and race group with femoral-neck DXA</div><div class="step"><strong>1,111</strong>Postmenopausal women after exclusions</div></div><p style="margin-top:16px">The primary cohort included non-Hispanic White women aged 50–65. The outcome was the lower of femoral-neck and total-hip T-scores. Low bone density or worse was T ≤ −1.0 (645 women), and osteoporosis was T ≤ −2.5 (76 women).</p>
+<details open><summary>Inputs and models</summary><p>Inputs included age, weight, BMI, income-to-poverty ratio, years since menopause, hormone use, diabetes, prior fracture, steroid use, parental hip fracture, family osteoporosis, smoking, alcohol, depression score and sleep. DXA measurements were reserved for outcomes.</p><p>Models included logistic regression, elastic net, random forest, LightGBM, XGBoost and three T-score regressors. Training-fold preprocessing and nested cross-validation were used to limit leakage.</p></details>
+<details><summary>Data integrity and duplicate discovery</summary><p>The 2017–March 2020 combined release overlaps the separate 2017–2018 release. The guide reports 176 duplicated women and an inflated early AUC by 0.073. The corrected results are shown here. The combined release uses new IDs, so cross-release overlap requires more than an ID-only check.</p></details>
+<details><summary>Evaluation and clinical usefulness</summary><p>The study used five-fold and nested cross-validation, paired bootstrap intervals, calibration and a time-based test. ROC curves and decision curves require individual prediction and outcome data; those data were not supplied for this site. Decision-curve analysis could assess net benefit across thresholds in a future validation.</p></details><details><summary>Limitations</summary><ul><li>One primary population and only 76 osteoporosis cases.</li><li>Cross-sectional data estimate current hip density, not future fracture risk.</li><li>Hip-only outcomes may miss spine osteoporosis.</li><li>Self-reported inputs, missing data and possible changes over time affect transportability.</li><li>Results are unweighted and do not estimate national prevalence.</li><li>Independent clinical validation is still needed.</li></ul></details>
+<details><summary>Additional findings</summary><p>Age and weight alone reached about 0.739 AUC for low bone density. Adding vitamin D, calcium, physical activity, sleep, depression or rheumatoid arthritis did not show a reliable gain in the reported analyses. The guide reports a Brier score of 0.200 for calibrated low-density predictions.</p></details></div></section>
+<section class="section" id="groups"><div class="eyebrow">04 / Generalizability</div><h2>Exploratory subgroup analysis</h2><p class="lead">The pooled analysis included 2,820 women. Performance can differ between groups. These exploratory numbers require independent verification and subgroup calibration before any clinical use.</p>
+<div class="grid"><div class="card"><h3>Pooled model comparison</h3><div class="tablewrap"><table><thead><tr><th>Model</th><th>Low density+</th><th>Osteoporosis</th></tr></thead><tbody><tr><td>OST</td><td>0.751</td><td>0.800</td></tr><tr><td>Same inputs</td><td>0.712</td><td>0.819</td></tr><tr><td>With race indicators</td><td>0.768</td><td>0.820</td></tr></tbody></table></div><p class="small" style="margin-top:10px">Race is a social category. Including it can embed inequities. Evaluate performance and calibration across groups and examine alternatives.</p></div>
+<div class="card"><h3>Explore group counts</h3><label for="group">NHANES category</label><select id="group"><option value="0">Non-Hispanic White</option><option value="1">Non-Hispanic Black</option><option value="2">Mexican American</option><option value="3">Other Hispanic</option><option value="4">Other / multiracial</option></select><div id="groupOut" aria-live="polite"></div></div></div></section>
+<section class="section" id="audit"><div class="eyebrow">05 / Reusable tool</div><h2>Check a CSV for repeated records</h2><p class="lead">Inspect a local CSV for repeated participant IDs or repeated combinations of columns. This basic audit runs entirely in your browser. Do not use identifiable patient data.</p>
+<div class="card"><label for="csv">Choose a CSV file</label><input id="csv" type="file" accept=".csv,text/csv"><div id="auditFields" hidden><label for="keys">Columns to compare (select one or more)</label><select id="keys" multiple size="5"></select><p class="small">Use Ctrl or Command to select multiple columns. Choose SEQN for within-release ID checks.</p><button class="btn" id="runAudit">Check repeated values</button></div><pre id="auditOut" aria-live="polite">No file selected.</pre><p class="small">Matching values alone do not prove that two records describe the same person. Combined NHANES releases may reassign IDs. Check release documentation and avoid pooling overlapping releases.</p></div></section>
+<section class="section" id="release"><div class="eyebrow">06 / Open research</div><h2>Release and next steps</h2><div class="grid"><div class="card"><h3>What can be shared</h3><ul><li>This interactive research demonstration and its source.</li><li>Study methods, reported results and limitations.</li><li>The original training code and a documented export of the temporal logistic models.</li><li>Versioned evaluation results and reproducibility instructions.</li></ul><p class="small">Before publishing model files, check data and software licenses and remove any private information. Document intended use and limitations.</p></div>
+<div class="card"><h3>Future research</h3><ul><li>Validate on an independent clinical cohort.</li><li>Evaluate calibration and subgroup performance.</li><li>Compare decision-curve net benefit against OST and other relevant tools.</li><li>Test a point score and high-sensitivity rule-out approaches.</li><li>Study longitudinal fracture outcomes with follow-up data.</li><li>Consider a supervised primary-care pilot after validation.</li></ul></div>
+<div class="card wide"><h3>Sources and reporting</h3><p>Study results are transcribed from <i>Project Deep Dive: Study Guide</i>. The temporal logistic models were reconstructed from the repository’s processed cohort and checked against its reported held-out results.</p><ul><li><a href="https://github.com/am12-dev/sf_26-27" target="_blank" rel="noopener">Original project repository</a></li><li><a href="https://www.cdc.gov/nchs/nhanes/" target="_blank" rel="noopener">CDC NHANES</a> — survey data and documentation</li><li><a href="https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening" target="_blank" rel="noopener">USPSTF osteoporosis screening recommendation</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11019967/" target="_blank" rel="noopener">TRIPOD+AI reporting guidance</a></li></ul></div></div></section>
+</main><footer><div class="wrap">Bone Density Research Explorer · Educational research demonstration · No information entered is sent to a server.</div></footer>
+<script src="model-data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+// Show one research section at a time, with shareable links and keyboard navigation.
+const tabLinks=Array.from(document.querySelectorAll('.navlinks a[href^="#"]'));
+const panels=tabLinks.map(link=>document.getElementById(link.hash.slice(1)));
+const tabList=document.querySelector('.navlinks');
+tabList.setAttribute('role','tablist');
+tabList.setAttribute('aria-label','Research sections');
+tabLinks.forEach((link,i)=>{
+ link.id='tab-'+panels[i].id;
+ link.setAttribute('role','tab');
+ link.setAttribute('aria-controls',panels[i].id);
+ panels[i].setAttribute('role','tabpanel');
+ panels[i].setAttribute('aria-labelledby',link.id);
+ panels[i].tabIndex=0;
+});
+function showTab(id,focusTab=false){
+ let i=panels.findIndex(p=>p.id===id);
+ if(i<0)i=0;
+ tabLinks.forEach((link,j)=>{
+  link.setAttribute('aria-selected',String(i===j));
+  link.tabIndex=i===j?0:-1;
+  panels[j].hidden=i!==j;
+ });
+ $('studyMetrics').hidden=panels[i].id!=='results';
+ if(focusTab)tabLinks[i].focus();
+}
+function goToTab(i,focusTab){
+ const id=panels[i].id;
+ if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
+ showTab(id,focusTab);
+}
+tabLinks.forEach((link,i)=>{
+ link.addEventListener('click',e=>{e.preventDefault();goToTab(i,false)});
+ link.addEventListener('keydown',e=>{
+  let next;
+  if(e.key==='ArrowRight')next=(i+1)%tabLinks.length;
+  else if(e.key==='ArrowLeft')next=(i+tabLinks.length-1)%tabLinks.length;
+  else if(e.key==='Home')next=0;
+  else if(e.key==='End')next=tabLinks.length-1;
+  else if(e.key===' '){e.preventDefault();goToTab(i,true);return}
+  else return;
+  e.preventDefault();goToTab(next,true);
+ });
+});
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+window.addEventListener('popstate',()=>showTab(location.hash.slice(1)));
+document.body.classList.add('tabbed');
+showTab(location.hash.slice(1));
+
+const historyFields=[
+ ['estrogen','Ever used estrogen','ever_used_estrogen'],
+ ['diabetes','Diabetes','diabetes'],
+ ['smoking','Ever smoked ≥100 cigarettes','ever_smoked'],
+ ['fracture','Prior hip, wrist or spine fracture','any_prior_fracture'],
+ ['steroids','Daily oral steroids','steroid_use'],
+ ['parent','Parental hip fracture','parental_hip_fracture'],
+ ['family','Parent with osteoporosis','family_hx_osteoporosis']
+];
+for(const [id,label] of historyFields){let box=document.createElement('div');let l=document.createElement('label');l.htmlFor=id;l.textContent=label;let el=document.createElement('select');el.id=id;for(const [v,t] of [['0','No'],['1','Yes'],['','Unknown']]){let o=document.createElement('option');o.value=v;o.textContent=t;el.append(o)}box.append(l,el);$('historyFields').append(box)}
+function numeric(id){let el=$(id);return el.value===''?null:Number(el.value)}
+function calc(){
+ let a=numeric('age'),w=numeric('weight');
+ let inputs={age:a,weight_kg:w,bmi:numeric('bmi'),years_since_menopause:numeric('years'),poverty_income_ratio:numeric('income'),phq9_score:numeric('phq'),sleep_hrs:numeric('sleep')};
+ for(const [id,label,key] of historyFields)inputs[key]=numeric(id);
+ let alc=numeric('alcohol');inputs.alcohol_zero=alc===null?null:Number(alc===0);inputs.alcohol_3plus=alc===null?null:Number(alc>=3);
+ let valid=a!==null&&w!==null&&['age','weight','bmi','years','income','phq','sleep'].every(id=>$(id).validity.valid)&&!(inputs.years_since_menopause!==null&&inputs.years_since_menopause>a);
+ if(!valid){$('lowProb').textContent=$('opProb').textContent=$('scoreValue').textContent='—';$('lowBar').style.width=$('opBar').style.width='0%';$('scoreText').textContent='Check the input ranges.';$('modelStatus').textContent='Enter valid values to calculate estimates.';return}
+ let probabilities=[];
+ for(const [target,id,bar] of [['at_risk','lowProb','lowBar'],['osteoporosis','opProb','opBar']]){
+  let m=RESEARCH_MODEL.targets[target],z=m.intercept,missing=0;
+  RESEARCH_MODEL.features.forEach((f,i)=>{let v=inputs[f];if(v===null||v===undefined){v=m.medians[i];missing++}z+=v*m.coefficients[i]});
+  let p=1/(1+Math.exp(-z));probabilities.push(p);$(id).textContent=(100*p).toFixed(1)+'%';$(bar).style.width=100*p+'%';
+ }
+ let missing=Object.values(inputs).filter(v=>v===null).length;
+ $('modelStatus').textContent=(missing?missing+' missing encoded inputs filled with training medians. ':'')+'Temporal test AUC: 0.756 / 0.785.'+(probabilities[1]>probabilities[0]?' The separate estimates are inconsistent for these inputs.':'');
+ let s=.2*(w-a);$('scoreValue').textContent=s.toFixed(2);$('scoreText').textContent=s<2?'Below the example OST cutoff of 2.':'At or above the example OST cutoff of 2.';
+}
+for(const el of document.querySelectorAll('#explorer input, #explorer select'))el.addEventListener('input',calc);
+$('resetModel').addEventListener('click',()=>{for(const [id,v] of Object.entries({age:58,weight:72,bmi:28,years:10,income:3,phq:3,sleep:7,alcohol:1}))$(id).value=v;for(const [id] of historyFields)$(id).value='0';calc()});calc();
+$('downloadResults').addEventListener('click',()=>{let csv='outcome,study_nested_auc,ost_auc,gain,ci_low,ci_high\nlow_density_or_worse,0.747,0.739,0.008,-0.008,0.025\nosteoporosis,0.786,0.780,0.007,-0.016,0.030\n';let url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));let a=document.createElement('a');a.href=url;a.download='reported-study-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+const auc=[['Low density or worse',.747,.739],['Osteoporosis',.786,.780]];
+for(const [name,m,o] of auc){let box=document.createElement('div');box.className='barrow';box.innerHTML='<b>'+name+'</b>'+[[m,'Study model',''],[o,'OST','alt']].map(([v,l,c])=>'<div class="barlabel"><span>'+l+'</span><b>'+v.toFixed(3)+'</b></div><div class="bartrack"><div class="barfill '+c+'" style="width:'+v*100+'%"></div></div>').join('');$('aucBars').append(box)}
+function threshold(){let t=$('threshold').value;$('thresholdValue').textContent='At '+t+'%';$('thresholdText').textContent=t==='40'?'895 scans suggested, 579 of 645 cases found (89.8%), 66 missed and 216 scans avoided (19%).':'About 75% of cases found and 38% of scans avoided, as reported in the guide.'} $('threshold').addEventListener('change',threshold);threshold();
+const groups=[[1111,645,76],[660,204,18],[441,237,16],[315,162,17],[293,205,29]];
+function group(){let [n,l,o]=groups[+$('group').value];$('groupOut').innerHTML='<div class="score"><strong>'+n+' women</strong><p>Low density or worse · '+(100*l/n).toFixed(1)+'% ('+l+')</p><div class="bartrack"><div class="barfill" style="width:'+100*l/n+'%"></div></div><p>Osteoporosis · '+(100*o/n).toFixed(1)+'% ('+o+')</p></div>'} $('group').addEventListener('change',group);group();
+function parseCSV(s){s=s.replace(/^\uFEFF/,'');let rows=[],row=[],v='',quoted=false;for(let i=0;i<s.length;i++){let c=s[i];if(c==='"'){if(quoted&&s[i+1]==='"'){v+='"';i++}else if(quoted||v===''){quoted=!quoted}else v+=c}else if(c===','&&!quoted){row.push(v);v=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&s[i+1]==='\n')i++;row.push(v);if(row.some(x=>x!==''))rows.push(row);row=[];v=''}else v+=c}if(quoted)throw Error('An unclosed quoted field was found.');row.push(v);if(row.some(x=>x!==''))rows.push(row);return rows}
+let rows=[];$('csv').addEventListener('change',async()=>{rows=[];$('auditFields').hidden=true;let f=$('csv').files[0];if(!f){$('auditOut').textContent='No file selected.';return}try{if(f.size>30*1024*1024)throw Error('Please choose a CSV smaller than 30 MB.');rows=parseCSV(await f.text());if(rows.length<2)throw Error('The file needs a header and at least one data row.');$('keys').replaceChildren();rows[0].forEach((h,i)=>{let opt=document.createElement('option');opt.value=i;opt.textContent=h||'Column '+(i+1);if(h.toUpperCase()==='SEQN')opt.selected=true;$('keys').append(opt)});$('auditFields').hidden=false;$('auditOut').textContent=(rows.length-1)+' data rows loaded. Select columns and run the check.'}catch(e){$('auditOut').textContent=e.message}});
+$('runAudit').addEventListener('click',()=>{let keys=Array.from($('keys').selectedOptions,x=>+x.value);if(!keys.length){$('auditOut').textContent='Select at least one column.';return}let seen=new Map(),dups=0,blank=0,examples=[];rows.slice(1).forEach((r,i)=>{let vals=keys.map(k=>(r[k]||'').trim());if(vals.some(x=>!x)){blank++;return}let key=JSON.stringify(vals);if(seen.has(key)){dups++;if(examples.length<12)examples.push(seen.get(key)+' and '+(i+2))}else seen.set(key,i+2)});$('auditOut').textContent='Data rows: '+(rows.length-1)+'\nRepeated rows beyond first occurrence: '+dups+'\nRows skipped for missing selected values: '+blank+'\nExample matching CSV row numbers: '+(examples.join(', ')||'None')});
+</script>
+</body></html>
