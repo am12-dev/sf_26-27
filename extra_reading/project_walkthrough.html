@@ -421,18 +421,19 @@
       <em>not</em> more than a two-variable formula from 2001 &mdash; and which of the files in
       <code>outputs/</code> are worth putting in front of a clinician.</p>
     <div class="masthead-meta">
-      <span>Cohort <b>1,111 women</b></span>
+      <span>Cohort <b>2,820 women, all races</b></span>
       <span>Predictors <b>15</b> (16 columns)</span>
       <span>Models <b>8</b></span>
-      <span>Nested AUC <b>0.747</b> vs OST <b>0.739</b></span>
-      <span>Verdict <b>not separable</b></span>
-      <span>Revised <b>3 October 2026</b></span>
+      <span>Nested AUC <b>0.757 / 0.822</b> vs OST <b>0.751 / 0.800</b></span>
+      <span>Verdict <b>split</b></span>
+      <span>Revised <b>21 December 2026</b></span>
     </div>
   </header>
 
   <nav class="rail" aria-label="Contents">
     <p class="rail-title">Contents</p>
     <ol>
+      <li><a href="#allraces"><span>★</span><span>Update: all races</span></a></li>
       <li><a href="#idea"><span>—</span><span>The idea in one page</span></a></li>
       <li><a href="#problem"><span>—</span><span>Why not just scan everyone</span></a></li>
       <li><a href="#trick"><span>—</span><span>Answer key, then hidden</span></a></li>
@@ -455,6 +456,53 @@
   </nav>
 
   <main>
+
+    <!-- ============================================================ -->
+    <section id="allraces">
+      <div class="sec-head">
+        <span class="sec-step">Update · 21 December 2026</span>
+        <h2>The study now includes women of all races</h2>
+      </div>
+
+      <div class="note caution">
+        <span class="note-label">Read this first</span>
+        <p>The main analysis is now <b>2,820 postmenopausal women of all races</b> aged 50&ndash;65 (<code>RACE_FILTER = None</code>).
+          The rest of this page still describes the original <b>White-only</b> cohort (1,111 women). Its methods are unchanged, but
+          its numbers are now the comparison, not the headline. The White-only outputs are kept in <code>outputs/white_only/</code>.</p>
+      </div>
+
+      <p><b>Cohort.</b> 56,769 respondents &rarr; 28,644 women &rarr; 4,317 aged 50&ndash;65 &rarr; 3,318 with a hip DXA &rarr;
+        <b>2,820</b> postmenopausal (357 still cycling and 141 with unknown status excluded). By group: non-Hispanic White 1,111,
+        non-Hispanic Black 660, Mexican American 441, other Hispanic 315, other or multiracial 293. Osteopenia or worse: 1,453 (51.5%);
+        osteoporosis: 156 (5.5%). T-scores use the NHANES III White-female reference for every group, as ISCD recommends.
+        The all-races cohort has no duplicate records.</p>
+
+      <table>
+        <thead>
+          <tr><th>Target</th><th>Nested AUC</th><th>OST</th><th>&Delta; vs OST [95% CI]</th><th>Verdict</th><th>White-only (old headline)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Osteopenia+ (T &le; &minus;1.0)</td><td><b>0.757</b></td><td>0.751</td><td>+0.007 [&minus;0.001, +0.014]</td><td>Not separable</td><td>0.747 vs 0.739, not separable</td></tr>
+          <tr><td>Osteoporosis (T &le; &minus;2.5)</td><td><b>0.822</b></td><td>0.800</td><td>+0.021 [+0.008, +0.035]</td><td>Beats OST (small)</td><td>0.786 vs 0.780, not separable</td></tr>
+        </tbody>
+      </table>
+
+      <ul>
+        <li><b>The model barely beats OST:</b> it has a small, detectable edge for osteoporosis and none detectable for osteopenia or worse. It beats weight alone for both targets.</li>
+        <li><b>Weight is still most of the model.</b> Weight odds ratio 0.47 per 10 kg. Dropping weight and BMI takes the AUC from 0.758 to 0.590. Age and weight alone give 0.750.</li>
+        <li><b>Each race group:</b> the model is within about 0.03 of OST for osteopenia or worse in each group (for example White 0.750 vs 0.739, Black 0.764 vs 0.768). Groups have 16&ndash;76 osteoporosis cases each, so the per-group numbers are imprecise.</li>
+        <li><b>Race as an input</b> (sensitivity only; the headline leaves race out): 0.768 (+0.017 [+0.007, +0.026]) for osteopenia+, 0.820 for osteoporosis.</li>
+        <li><b>Later years (train 2005&ndash;14, test 2017&ndash;20):</b> the model picked on the training years did <em>worse</em> than OST for osteopenia+ (0.733 vs 0.753, &minus;0.020 [&minus;0.035, &minus;0.004]). Plain logistic regression tied OST (0.762). For osteoporosis: 0.805 vs 0.782, not separable. Calibration slope 1.01; 50.3% predicted vs 53.1% observed.</li>
+        <li><b>Add-on variables:</b> only physical activity added a detectable gain, +0.004.</li>
+        <li><b>Referral:</b> scanning the top half by model rank finds 991 of 1,453 cases, against about 727 by random selection.</li>
+      </ul>
+
+      <div class="note risk">
+        <span class="note-label">Do not quote 0.712</span>
+        <p>An earlier all-races script pooled classifier and regressor scores without ranking them within folds. That produced a
+          spurious 0.712 &ldquo;OST better&rdquo; result. It was fixed; the correct value is 0.757.</p>
+      </div>
+    </section>
 
     <!-- ============================================================ -->
     <section id="idea">
