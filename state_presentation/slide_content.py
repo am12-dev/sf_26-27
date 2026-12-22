@@ -106,6 +106,49 @@ SLIDES = [
         ],
     ),
     dict(
+        title="From raw NHANES files to one analysis table",
+        time="1:00",
+        purpose="Show you built the dataset yourself, carefully, from raw government files. Judges love seeing real data wrangling.",
+        on_slide="Five steps: download 14 survey files × 5 cycles (70 CSVs) → keep 77 named columns → decode answer codes → join by person ID (SEQN) and stack cycles (56,769 rows) → derive the 15 predictors and the T-score behind an allow-list. Table mapping each NHANES file and code to the question it records and the predictor it becomes; the DXA scan columns become the answer key only.",
+        script=(
+            "NHANES doesn't come as one neat spreadsheet. Each survey cycle is split into separate files — "
+            "demographics, body measurements, the bone scan, the osteoporosis questionnaire and so on — and "
+            "every question has a code name. I downloaded fourteen files for each of the five cycles, seventy "
+            "files in all, and kept only the 77 columns I needed, listed by name in my code. Then I decoded "
+            "the answers: in these files 1 means yes and 2 means no, and codes like 7 or 9 mean refused or "
+            "don't know, so those became blanks. I linked the files using each person's ID number and "
+            "stacked the five cycles into one table of 56,769 people. Finally I built my predictors. For "
+            "example, years since menopause is her age minus the age at her last period; prior fracture is "
+            "yes if she ever broke her hip, spine or wrist. The bone-scan columns became the T-score — the "
+            "answer key — and an allow-list makes sure no scan value can ever sneak in as an input."
+        ),
+        read=[
+            "Top row, left to right: the five processing steps. Point at each as you name it.",
+            "Table: read one row across, e.g. 'RHQ060 is the age at her last period; I turned it into years since menopause by subtracting it from her age.'",
+            "The pink last row is the bone scan: it is the answer key and is never given to the models.",
+        ],
+        explain=[
+            "The 14 modules per cycle: DEMO (demographics), BMX (body measures), DXXFEM (hip DXA), DR1TOT (diet recall), VID (vitamin D blood test), PAQ (physical activity), DPQ (depression), SMQ (smoking), ALQ (alcohol), DIQ (diabetes), MCQ (medical conditions), OSQ (osteoporosis questionnaire), RHQ (reproductive health), SLQ (sleep). Some are used only for the add-on tests.",
+            "File names: 2005–2014 cycles use a letter suffix (DEMO_D, DEMO_E, DEMO_F, DEMO_H); 2017–March 2020 uses a 'P_' prefix (P_DEMO). The code builds each file name exactly — never a wildcard — so it can't pick up the wrong file.",
+            "Two file formats: the 2005–2014 files were exported with text labels ('Yes', 'Female'), the 2017–2020 files with number codes (1, 2). One shared decoder handles both. Before this was fixed, the depression score was 80% missing because the arithmetic only worked on one format.",
+            "Missing-value codes are set per question, not one global list: 7/9, 77/99, 777/999 or 7777/9999 depending on the question. A global list would wrongly delete a real 9 hours of sleep or 99 minutes of sitting.",
+            "Plausibility windows: e.g. age at last period must be 20–70, drinks per day 1–30, sleep 2–14 hours. Values outside become blank.",
+            "A data quirk: the 2017–2020 files store some zeros as a tiny 'denormal' number (5.4 × 10⁻⁷⁹), which is neither 0 nor blank and would break sums; the code snaps these to exactly 0.",
+            "Joining: within a cycle, every file is left-joined to the demographics file on SEQN (the respondent ID), so everyone in DEMO stays even if they skipped a module. Cycles are then stacked: 56,769 rows.",
+            "Derived predictors: years since menopause = age − RHQ060; prior fracture = any of OSQ010A/B/C (hip/spine/wrist); parental hip fracture = mother (OSQ170) or father (OSQ200); PHQ-9 = sum of DPQ010–090 when at least 5 of 9 were answered; sleep = SLD012 (2017+, half hours) else SLD010H; alcohol = none / < 3 / 3+ drinks per day from ALQ101/ALQ111 (drank in past year) and ALQ130 (drinks per day); diabetes = DIQ010 'yes' (borderline counted as no; recoding it changed AUC by 0.001).",
+            "T-score from DXXNKBMD (femoral neck) and DXXOFBMD (total hip), using the lower of the two. These columns are on a deny-list; the 15 inputs are an allow-list. If a scan column ever appeared in the inputs, the program stops.",
+            "Hard checks (asserts) on the cohort counts mean a change in the raw files would stop the program instead of silently changing results.",
+        ],
+        questions=[
+            ("How long did the data cleaning take?",
+             "[Your honest answer.] Most of the project time went into cleaning and checking the data, not the models — that's normal in data science."),
+            ("How do you know the decoding is right?",
+             "I checked counts against the CDC codebooks for each variable, and the code has assertions on the final cohort sizes. The duplicate-record problem was found exactly this way — by checking whether the numbers made sense."),
+            ("Why not use the CDC's ready-made combined dataset?",
+             "There isn't one for these variables across all five cycles; each cycle's files have to be linked by ID. Doing it myself also let me control every coding decision."),
+        ],
+    ),
+    dict(
         title="Who was studied: 2,820 women of all races",
         time="0:45",
         purpose="Walk through the cohort funnel so the judge knows exactly who the result applies to.",
@@ -181,7 +224,7 @@ SLIDES = [
         explain=[
             "Alcohol is three categories (none / < 3 / ≥ 3 drinks per day) per the specialist, which is why 15 variables become 16 columns.",
             "Race/ethnicity is deliberately NOT in the headline model. A version with race added is reported separately (per-group slide).",
-            "Missing data: 'refused' and 'don't know' set to missing; then median imputation learned inside each training fold only. Highest missingness: alcohol 14.6%, income 10.0%; most variables < 6%.",
+            "Missing data: covered on the next slide (median fill learned inside each training fold; highest missingness alcohol 14.6%, income 10.0%).",
             "Each NHANES variable has its own missing-value codes (e.g., 99 means 'refused' for one question but is a real value for minutes of sitting), so missing codes were handled variable by variable.",
             "Extra variables tested separately as pre-specified 'arms': vitamin D (diet and blood), rheumatoid arthritis, depression cutoff, physical activity, sleep bands.",
         ],
@@ -190,6 +233,51 @@ SLIDES = [
              "Income-to-poverty ratio is a proxy for nutrition, healthcare access and lifestyle. In the White-only cohort it was an independent predictor; in the all-races cohort it was not (OR 1.00) once other factors were accounted for."),
             ("Why not include vitamin D or exercise in the main model?",
              "Physical activity was missing for an entire survey cycle (2005–06 used a different questionnaire), and vitamin D blood tests aren't routine. So I tested them as separate add-on analyses on the women who had them. Activity gave a tiny detectable gain; vitamin D didn't help."),
+        ],
+    ),
+    dict(
+        title="Handling missing answers without losing women",
+        time="1:00",
+        purpose="Show missing data was handled deliberately and fairly, and that it didn't create the result.",
+        on_slide="Bar chart of % missing per predictor (alcohol 14.6%, income 10.0%, parent hip fracture 5.6%, family history 4.9%, years since menopause 2.3%, everything else under 1%). Four steps: recode first; real zeros are not missing (925 non-drinkers set to 0); median fill learned from training women only inside each fold; keep everyone (women with gaps had more osteoporosis, 8.0% vs 4.4%; dropping them loses 45% of osteoporosis cases). Check: complete-case AUC 0.750 vs 0.756 with filling. Physical activity never filled in.",
+        script=(
+            "Real survey data has gaps. Overall only 3.4 percent of answers were missing, but they weren't "
+            "spread evenly: alcohol was missing for about 15 percent of women and income for 10 percent; "
+            "almost everything else was under 6 percent. I handled this in four steps. First, I recoded "
+            "'refused' and 'don't know' to blank, question by question. Second, I separated real zeros from "
+            "true gaps: 925 women who don't drink left 'drinks per day' blank, but their real answer is "
+            "zero, so I set it to zero instead of guessing. Third, the remaining gaps were filled with the "
+            "median, and that median was learned only from the training women inside each round of "
+            "cross-validation, so the test women never influenced it. Fourth, I kept everyone. Women with a "
+            "missing answer actually had more osteoporosis — 8 percent versus 4 — so dropping them would "
+            "have thrown away 45 percent of my osteoporosis cases and biased the sample. As a check, a model "
+            "using only the 1,937 women with no gaps scored 0.750, close to 0.756 with filling — so the "
+            "filling didn't create my result."
+        ),
+        read=[
+            "Chart: one bar per predictor, longest at the top. Coral bars are the two over 10% (alcohol, income).",
+            "Right side: four numbered steps in the order the code does them.",
+            "Navy box: the check that proves imputation didn't drive the result.",
+        ],
+        explain=[
+            "Missing by predictor (2,820 women): alcohol 14.6%, income-to-poverty ratio 10.0%, parental hip fracture 5.6%, family history 4.9%, years since menopause 2.3%, estrogen 0.7%, steroids 0.6%, sleep 0.5%, BMI / weight / PHQ-9 0.2%, prior fracture / diabetes 0.1%, age / smoking 0%.",
+            "1,937 of 2,820 women (68.7%) have every predictor; 883 (31.3%) are missing at least one. 3.41% of all values are missing.",
+            "Why median, not mean: income and drinks per day are skewed; the median isn't pulled by a few extreme values. Yes/no variables filled with the median become the most common answer.",
+            "Why inside each fold: if the median were computed on all 2,820 women first, the test women would leak a little information into training. The scikit-learn pipeline (impute → scale → model) refits the median on each training fold only.",
+            "Structural zero: the alcohol 'drinks per day' question is blank for women who said they did not drink in the past year. Leaving it blank would have filled them with the median (about 2 drinks a day), inventing drinking in non-drinkers.",
+            "Who is missing: alcohol missingness was highest in the 2017–2020 cycle (23% vs 9–12% in earlier cycles); income was missing for about 18–21% of Hispanic and Black women vs about 5% of White women. Dropping incomplete records would therefore have skewed the race mix too.",
+            "Women with any missing predictor: osteopenia or worse 55.4% vs 49.8%; osteoporosis 8.0% vs 4.4%. Complete-case analysis would keep only 85 of 156 osteoporosis cases.",
+            "Complete-case check (exploratory, logistic regression, 5-fold CV): osteopenia+ 0.750 (1,937 women, 964 cases) vs 0.756 imputed; OST 0.752 vs 0.751. Osteoporosis 0.788 (85 cases) vs 0.807. The model–OST comparison for osteopenia+ looks the same either way.",
+            "Physical activity is missing for everyone in 2005–06 (different questionnaire), so filling it in would be inventing a whole cycle's data. It is tested only as a pre-specified add-on on the 2,459 women who have it.",
+            "More advanced option (future work): multiple imputation, which fills each gap several times to reflect uncertainty. With only 3.4% missing and the complete-case check agreeing, it is unlikely to change the conclusion.",
+        ],
+        questions=[
+            ("Doesn't filling with the median make the data less accurate?",
+             "A little, for the women with gaps, but it's far better than throwing them out — they had more osteoporosis, so dropping them would bias the results. And the complete-case check gave nearly the same answer."),
+            ("Why not use a fancier method like multiple imputation?",
+             "With 3.4% of values missing and the complete-case check agreeing, it's unlikely to matter, and median imputation is simple and leak-proof inside cross-validation. Multiple imputation is on my future-work list."),
+            ("Is the data 'missing at random'?",
+             "Not completely — women with gaps had more low bone density, and income was missed more often in some groups. That's exactly why I kept them rather than dropping them."),
         ],
     ),
     dict(
@@ -310,7 +398,15 @@ SLIDES = [
             "as the fancy boosted trees. And OST — that two-number formula — scored 0.751 and 0.800 on the "
             "exact same women."
         ),
+        read=[
+            "Left cards: the two headline numbers. Big number = model's nested-CV AUC; small grey line = OST on exactly the same women.",
+            'Right chart: one bar per model for osteopenia or worse, plus OST in grey at the top. Teal = the logistic-regression family.',
+            "The chart's axis starts at 0.70, not 0, so the bars exaggerate differences: every model is within 0.02 of the others.",
+            'Say what AUC means once more: 0.757 means that if you pick one woman with low bone density and one without, the model ranks the right one higher about 76% of the time.',
+        ],
         explain=[
+            'Why nested-CV rather than the best bar: picking the top bar after seeing results is optimistic. Nested CV makes the model choice inside each training fold, so 0.757 / 0.822 already pays for the choice. For osteopenia+ the optimism turned out to be 0.000.',
+            'What AUC 0.757 means in plain words: the probability that a randomly chosen woman with osteopenia or worse gets a higher score than a randomly chosen woman without it.',
             "Osteopenia+ 5-fold CV, same folds for all eight (variable-ablation baseline): ridge→T 0.758, logistic 0.756, elastic net 0.756, LightGBM→T 0.756, LightGBM 0.754, XGBoost 0.751, RF→T 0.748, random forest 0.742 (OOB 0.741). Classifier leaderboard file: logistic 0.757.",
             "Osteoporosis classifier leaderboard: logistic 0.809, elastic net 0.809, random forest 0.794, LightGBM 0.792, XGBoost 0.789. The nested estimate (0.822) chose the ridge T-score regressor in 4 of 5 folds.",
             "At a 0.5 cut-off, logistic regression: sensitivity 71% / specificity 65% (osteopenia+); 73% / 73% (osteoporosis).",
@@ -340,7 +436,16 @@ SLIDES = [
             "hypothesis was supported for osteoporosis. The size of the gain is in the range published "
             "studies report, and unlike most of them I tested it formally."
         ),
+        read=[
+            'Each row compares the model with one comparator. The dot = model AUC minus comparator AUC; the line = 95% confidence interval from 1,000 bootstrap resamples.',
+            'Dashed vertical line = zero = no gain. If the whole line is to the right of zero (teal dot), the gain is statistically real.',
+            'Row 3 (osteoporosis vs OST): dot at +0.021, whole line right of zero → beats OST.',
+            'Row 1 (osteopenia+ vs OST): dot at +0.007 but the line just touches zero (red dot) → comparable, not separable.',
+            'Rows 2 and 4: the model beats weight alone for both targets, so the other predictors do add something beyond weight.',
+        ],
         explain=[
+            'How the bootstrap works here: draw 2,820 women with replacement (keeping cases and non-cases in proportion), compute both AUCs on the same resample, store the difference; repeat 1,000 times. The middle 95% of differences is the interval.',
+            'In concrete terms, +0.021 AUC means that for about 2 more of every 100 case/non-case pairs, the model ranks the woman with osteoporosis higher than OST does.',
             "Osteopenia+: model 0.757 vs OST 0.751, Δ +0.007 [−0.001, +0.014], p = 0.044 → not separable (CI-based verdict); vs weight alone 0.746, Δ +0.011 [+0.002, +0.020] → beats.",
             "Osteoporosis: model 0.822 vs OST 0.800, Δ +0.021 [+0.008, +0.035], p < 0.001 → beats; vs weight alone 0.791, Δ +0.031 [+0.015, +0.049] → beats.",
             "Why osteoporosis now shows a gain when the White-only study didn't: twice as many cases (156 vs 76), so the study can now detect a difference of this size. The White-only estimate (+0.007) had an interval wide enough to include +0.02.",
@@ -370,7 +475,14 @@ SLIDES = [
             "category, and race-adjusted formulas are being withdrawn elsewhere in medicine, so my headline "
             "model leaves race out."
         ),
+        read=[
+            'Chart: for each group, teal bar = the model without race, grey bar = OST, on the same women. Group size is under each label.',
+            'Compare bars within a group, not across groups: groups differ in size and in how common low bone density is.',
+            'The axis starts at 0.60, so small gaps look bigger than they are; every pair is within about 0.03.',
+            'Top box: why groups differ. Bottom box: what happens if race is added as an input.',
+        ],
         explain=[
+            'Why AUC can differ between groups even with one model: AUC within a group depends on how spread out weight and age are in that group and how common the outcome is, not just on the model.',
             "Per-group AUCs (osteopenia+, headline model without race; pooled out-of-fold scores): NH White 0.750 vs OST 0.739 (n 1,111); NH Black 0.764 vs 0.768 (660); Mexican American 0.702 vs 0.692 (441); Other Hispanic 0.754 vs 0.744 (315); Other / multiracial 0.715 vs 0.738 (293).",
             "Osteoporosis per group (no race): White 0.797 vs 0.780; Black 0.936 vs 0.924; Mexican American 0.825 vs 0.797; Other Hispanic 0.785 vs 0.746; Other / multiracial 0.729 vs 0.705 — but only 16–76 cases per group, so these are unreliable (the Black-women figure rests on 18 cases).",
             "With race indicators added (sensitivity analysis, outputs/all_races): osteopenia+ 0.768 vs OST 0.751, Δ +0.017 [+0.007, +0.026]; osteoporosis 0.820 vs 0.800, Δ +0.020 [+0.001, +0.038] — no better than without race.",
@@ -399,7 +511,15 @@ SLIDES = [
             "from the model, accuracy fell from 0.758 to 0.590 — close to a coin flip. And a model with only "
             "age and weight scored 0.750 — essentially OST's score."
         ),
+        read=[
+            'Forest plot: each row is one predictor. The dot is the odds ratio; the line is its 95% confidence interval.',
+            "The vertical line at 1 means 'no effect'. Left of 1 = protective (lower odds); right of 1 = higher risk.",
+            "Colored = the interval doesn't cross 1 (statistically significant); grey = can't tell from no effect.",
+            'Odds ratios are per unit shown in the label (per 10 kg, per 5 years, yes vs no), so compare them with that in mind.',
+            "Right cards: weight's effect in words, what happens when weight is removed, and how close age + weight alone gets to OST.",
+        ],
         explain=[
+            "Two different questions on one slide: odds ratios say how strongly each factor is linked to low bone density holding the others fixed; ablation (removing a block and re-testing AUC) says how much the model's accuracy depends on it.",
             "Odds ratio (OR): how the odds of the outcome multiply per unit of the predictor, holding the others constant. OR 0.47 per 10 kg → each 10 kg cuts odds by 53%. OR 2.09 for prior fracture → about double the odds.",
             "7 of 16 columns have a 95% CI excluding 1: weight 0.47 (0.42–0.54); prior fracture 2.09 (1.60–2.76); family history 1.37 (1.07–1.74); age 1.22 (1.10–1.35) per 5 y; years since menopause 1.07 (1.02–1.13) per 5 y; PHQ-9 1.10 (1.00–1.20) per 5 points; BMI 1.22 (1.02–1.44) per 5 kg/m².",
             "BMI above 1 is NOT a clinical finding: weight and BMI are 93% correlated, weight absorbs the adiposity effect, and BMI becomes a leftover that mostly encodes height. Dropping both together is the honest test (block ablation, Δ 0.166 [0.145, 0.188]).",
@@ -421,33 +541,90 @@ SLIDES = [
         ],
     ),
     dict(
-        title="Can a clinic trust and use the predictions?",
+        title="Can a clinic trust the predicted risk?",
         time="1:15",
-        purpose="Show calibration and turn AUC into numbers a clinic understands.",
-        on_slide="Calibration curve (Brier 0.205 vs 0.25 for guessing the average). Referral table: refer if risk ≥ 35% → 2,137 DXAs, finds 1,294 of 1,453 cases (89%), avoids 683 scans (24%). Scanning the model's top half finds 991 cases vs ~727 for a random half.",
+        purpose="Explain calibration in plain language and prove the probabilities mean what they say.",
+        on_slide="Calibration curve (predicted vs observed, by tenths of women). What 'calibrated' means. Table by risk band: under 30% → 23% predicted / 21% observed (489 women); 30–50% → 40% / 40% (835); 50–70% → 60% / 58% (829); 70%+ → 79% / 81% (667). Brier 0.205 vs 0.250; average predicted 51.9% vs 51.5% observed; calibration slope 1.01 on newer years.",
         script=(
-            "A clinic needs two more things. First, calibration: when the model says 40 percent risk, about "
-            "40 percent of those women should actually have low bone density. The chart shows predicted "
-            "versus observed risk — the points follow the diagonal, so the probabilities are trustworthy. "
-            "Second, what would it mean in practice? If a clinic referred every woman with a predicted risk "
-            "of 35 percent or more for a scan, it would find about 9 in 10 women with osteopenia or worse, "
-            "while skipping about one in four scans. Or, if a clinic can only scan half its patients, using "
-            "the model to choose which half finds 991 cases instead of about 727 by picking at random."
+            "A clinic doesn't just need the model to put women in the right order — it needs the risk "
+            "number itself to be true. That's called calibration. If the model tells 100 women they each "
+            "have a 40 percent risk, about 40 of them should really have low bone density. To check, I "
+            "sorted the women by predicted risk into ten equal groups and compared the average prediction "
+            "with what the scans actually showed. On the chart, each dot is one group, and the dashed line "
+            "is perfect agreement. The dots stay close to the line from about 20 percent all the way to 85 "
+            "percent. The table shows the same thing in four bands: when the model said about 40 percent, "
+            "exactly 40 percent had it; when it said 79 percent, 81 percent had it. Overall it predicted "
+            "51.9 percent and 51.5 percent really had it. And when I trained on the old survey years and "
+            "tested on the newest, the calibration slope was 1.01 — almost perfect. So a doctor can read "
+            "the number literally."
         ),
+        read=[
+            "Chart axes: across = what the model predicted for a group; up = the fraction of that group whose scan really showed osteopenia or worse.",
+            "Dashed diagonal = perfect calibration. Teal line = the calibrated model used in the table; orange = before calibration (both close).",
+            "Table: read across a row — 'the 835 women told 30 to 50 percent averaged 40 percent predicted, and 40 percent really had it.'",
+            "Navy boxes: Brier score (lower is better; 0.250 is what you'd get by telling everyone 51.5%), overall average, and the slope on newer years.",
+        ],
         explain=[
-            "Brier score = average of (predicted probability − actual 0/1)². Lower is better. Constant prediction at 51.5% prevalence gives 0.515 × 0.485 ≈ 0.250. Model: 0.205 (calibrated forest), 0.206 uncalibrated.",
-            "Calibration done with a sigmoid (Platt) calibrated random forest (AUC 0.745), using out-of-fold predictions.",
-            "Referral table (calibrated RF, 2,820 women, 1,453 cases): ≥ 50% → 1,496 DXAs, 1,019 found (70.1%), 434 missed, PPV 68.1%, 1,324 avoided (47%). ≥ 40% → 1,906, 1,196 (82.3%), 257 missed, PPV 62.7%, 914 avoided (32%). ≥ 35% → 2,137, 1,294 (89.1%), 159 missed, PPV 60.6%, 683 avoided (24%). ≥ 30% → 2,331, 1,350 (92.9%), 103 missed, 489 avoided (17%). ≥ 25% → 2,493, 1,393 (95.9%), 60 missed.",
-            "Sensitivity = cases found / all cases. PPV = cases found / scans ordered. 'Scans per case' = 1/PPV (scan everyone: 1.94; 35% threshold: 1.65).",
-            "Top-half rule (ranked by nested-CV score): 1,410 scans, 991 cases (68.2%), PPV 70.3% vs prevalence 51.5% → random half finds ≈ 727.",
-            "Clinical trade-off: missing osteopenia is less dangerous than missing osteoporosis; a clinic can choose a lower threshold if it wants to miss fewer.",
-            "Caveat from temporal validation: fixed probability thresholds need the baseline updated to local prevalence; 'scan the top X%' rules are unaffected.",
+            "Calibration vs discrimination: AUC (discrimination) asks whether higher-risk women get higher scores. Calibration asks whether the numbers are right. A model can rank perfectly yet say 90% when the truth is 50% — that model would mislead a patient.",
+            "How the curve is made: out-of-fold predictions (each woman scored by a model that never saw her), sorted and split into 10 equal groups of about 282 women; each dot = (mean predicted, fraction observed).",
+            "Deciles, predicted → observed: 0.19 → 0.17, 0.28 → 0.25, 0.35 → 0.39, 0.42 → 0.39, 0.49 → 0.50, 0.55 → 0.54, 0.62 → 0.56, 0.69 → 0.69, 0.77 → 0.82, 0.84 → 0.84. Largest gap about 6 points; no systematic over- or under-prediction.",
+            "Risk bands: < 30%: 489 women, 23% predicted / 21% observed; 30–50%: 835, 40% / 40%; 50–70%: 829, 60% / 58%; ≥ 70%: 667, 79% / 81%.",
+            "Predictions range from 13% to 89%: the model never claims certainty, which is honest given AUC 0.745.",
+            "Brier score = average of (predicted probability − actual 0 or 1)². Lower is better. Telling everyone the average (51.5%) gives 0.515 × 0.485 ≈ 0.250. Calibrated model: 0.205; uncalibrated: 0.206.",
+            "Why a calibrated random forest: random forests tend to squeeze probabilities toward the middle; sigmoid (Platt) calibration fits a small logistic curve on top to correct this. Its AUC is 0.745 (very close to the nested 0.757).",
+            "Why the logistic models in the main analysis aren't used here: they use 'balanced' class weights, which deliberately shift probabilities to help with the rare class, so their raw probabilities aren't calibrated.",
+            "Newer years (temporal validation, unweighted logistic regression): slope 1.01 (1.00 = perfect), mean predicted 50.3% vs observed 53.1%, Brier 0.198. For osteoporosis the slope was 0.90 (slightly too spread out).",
+            "Caveat: prevalence rose over time, so a clinic with a different case mix should update the baseline (re-calibrate) before using fixed thresholds.",
         ],
         questions=[
-            ("Is 159 missed women acceptable?",
-             "It depends on the clinic's goal. At 25% the model misses only 60 but avoids just 12% of scans. My point is that the clinic can pick — the table makes the trade-off explicit, which a raw OST score doesn't."),
             ("What's the difference between calibration and AUC?",
              "AUC measures ranking — whether higher-risk women get higher scores. Calibration measures whether the probabilities are numerically correct. A model can rank perfectly but say 90% when the truth is 50%."),
+            ("Why does calibration matter to a patient?",
+             "Because the doctor will say the number out loud: 'you have about a 60 percent chance of low bone density.' If that number is wrong, the patient and doctor make decisions on bad information."),
+            ("Does OST give a probability?",
+             "No. OST gives a score — like 1.0 or −2.3 — with fixed cut-offs. My model gives a probability that I've shown matches reality, which is easier to explain and to set a referral rule on."),
+            ("Why do some dots fall off the line?",
+             "Each dot is about 280 women, so random variation of a few percentage points is expected. The biggest gap is about 6 points, and the dots fall on both sides of the line rather than all above or below."),
+        ],
+    ),
+    dict(
+        title="Turning risk into a scan-referral rule",
+        time="1:00",
+        purpose="Translate the model into a decision a clinic could actually make, with the trade-offs visible.",
+        on_slide="Referral table at thresholds 50 / 40 / 35 / 30% and scan-everyone: scans ordered, osteopenia+ found, osteoporosis found, scans that find a case (PPV), scans avoided. Highlighted 35%: 2,137 scans, 1,294 of 1,453 osteopenia+ (89%), 151 of 156 osteoporosis, 683 scans avoided (24%). Cards: 35% rule; top half finds 991 vs about 727 at random (+36%); the clinic chooses the trade-off.",
+        script=(
+            "Because the risk numbers are trustworthy, a clinic can turn them into a rule: scan every woman "
+            "whose risk is above some threshold. This table shows what happens at different thresholds. At "
+            "35 percent, the clinic would order 2,137 scans instead of 2,820. That still finds 89 percent of "
+            "the women with osteopenia or worse — and 151 of the 156 women with osteoporosis, missing only "
+            "five — while skipping about one scan in four. A lower threshold misses fewer women but saves "
+            "fewer scans; a higher one saves more scans but misses more. If a clinic can only afford to scan "
+            "half its patients, using the model to pick which half finds 991 cases, compared with about 727 "
+            "by picking at random — 36 percent more. The point is that the clinic can choose the trade-off "
+            "it wants, with the numbers in front of it."
+        ),
+        read=[
+            "Each row is one possible rule: 'scan every woman whose predicted risk is at least this much.'",
+            "Read the highlighted 35% row across: scans ordered → osteopenia+ found → osteoporosis found → how often a scan finds a case → scans saved.",
+            "Bottom row is today's alternative, scanning everyone: finds all cases but needs every scan, and only 52% of scans find a case.",
+            "Moving up the table (higher threshold) saves more scans but misses more women.",
+        ],
+        explain=[
+            "Full table (calibrated RF, out-of-fold, 2,820 women): ≥ 50% → 1,496 scans, 1,019 osteopenia+ found (70.1%), 136 of 156 osteoporosis, PPV 68.1%, NPV 67.2%, 1,324 avoided (47%). ≥ 40% → 1,906, 1,196 (82.3%), 146, PPV 62.7%, NPV 71.9%, 914 avoided (32%). ≥ 35% → 2,137, 1,294 (89.1%), 151, PPV 60.6%, NPV 76.7%, 683 avoided (24%). ≥ 30% → 2,331, 1,350 (92.9%), 154, PPV 57.9%, NPV 78.9%, 489 avoided (17%). ≥ 25% → 2,493, 1,393 (95.9%), 60 osteopenia+ missed.",
+            "Definitions: sensitivity = cases found ÷ all cases. PPV ('scans that find a case') = cases found ÷ scans ordered. NPV = women not referred who really are fine ÷ all not referred. Scans per case found = 1/PPV: 1.65 at 35% vs 1.94 if you scan everyone.",
+            "Why osteoporosis is caught so well even though the rule is built for osteopenia+: women with osteoporosis are at the extreme (lightest, oldest), so they almost always have high predicted risk. At 35%, only 5 of 156 fall below the line.",
+            "Top-half rule (ranked by the nested-CV score): 1,410 scans find 991 cases (PPV 70.3%) vs 51.5% × 1,410 ≈ 727 for a random half — 264 more cases, +36%.",
+            "Thresholds were not tuned to look good; they are round numbers shown side by side. A clinic would pick one based on its scanner capacity and how much it fears missing a case.",
+            "Caveat from temporal validation: fixed thresholds depend on local prevalence, so a clinic should re-check them on its own patients. 'Scan the top X%' rules don't have this problem.",
+            "These are the same women the model was evaluated on (out-of-fold), not a new clinic; real-world numbers would likely be a little worse.",
+        ],
+        questions=[
+            ("Is missing 159 women acceptable?",
+             "It depends on the clinic's goal. At 30% it misses 103; at 25% only 60, but it saves just 12% of scans. Only 5 of the 156 osteoporosis cases are missed at 35%. The point is that the table makes the trade-off explicit."),
+            ("Could OST do the same thing?",
+             "OST has fixed cut-offs (for example, below 2 = refer). You could build a similar table for OST, and it would look similar for osteopenia — they have nearly the same AUC. The model's advantage is a probability you can explain to a patient, and a slightly better ranking for osteoporosis."),
+            ("Who decides the threshold?",
+             "Ideally the clinic and its specialists, based on how many scans they can do and how costly a missed case is. My job is to show them the consequences of each choice."),
         ],
     ),
     dict(
@@ -465,7 +642,14 @@ SLIDES = [
             "worse than OST on the new years, 0.733 versus 0.753. Plain logistic regression tied OST at "
             "0.762. So over time, the model's edge over OST did not hold."
         ),
+        read=[
+            'Top left: the design — train on the older four cycles, test once on the newest.',
+            'Two numbers: model test AUC for each target, with OST on the same 872 women in brackets.',
+            "Grey box: probabilities stayed accurate (slope 1.01), but the edge over OST for osteopenia didn't carry over.",
+            'Right chart: percentage of women with osteopenia or worse in each cycle; the newest (coral) is higher than the oldest.',
+        ],
         explain=[
+            "Why this matters: cross-validation mixes years, so it can't detect drift. A model that only works on the years it was trained on would fail in a clinic next year.",
             "Test cycle: 872 women, 463 osteopenia+ (53.1%), 53 osteoporosis (6.1%). Train: 1,948 women, 990 / 103.",
             "Algorithm chosen on training cycles only: RF→T (osteopenia+) and ridge→T (osteoporosis). Range of all 8 algorithms on the test cycle: 0.733–0.762 and 0.779–0.806.",
             "Vs OST on the test cycle: osteopenia+ −0.020 [−0.035, −0.004] → OST better; osteoporosis +0.024 [−0.006, +0.051] → not separable. Unweighted logistic regression: +0.010 [−0.003, +0.023] and +0.020 [−0.012, +0.051], both not separable.",
@@ -494,6 +678,12 @@ SLIDES = [
             "Everything else changed nothing. Because I committed to these tests in advance, these answers "
             "are real findings, not things I went looking for after the fact."
         ),
+        read=[
+            'Each row = one extra variable added to the 15-predictor model. Dot = change in AUC; line = 95% interval.',
+            'Dashed line at zero = no change. Note the axis runs only from −0.010 to +0.015, so these are tiny effects.',
+            'Teal dots (the two physical-activity versions) are the only ones whose interval clears zero: +0.004.',
+            'Grey dots sit on zero: vitamin D, rheumatoid arthritis, depression cutoff and sleep bands added nothing.',
+        ],
         explain=[
             "C vitamin D + calcium intake: n 2,412, Δ −0.001 [−0.003, +0.002]. D serum 25(OH)D: n 2,387, −0.000 [−0.003, +0.001]. E rheumatoid arthritis: n 2,446, −0.001. F PHQ-9 ≥ 10: n 2,815, −0.001. I MET-min/week + sitting: n 2,459, +0.004 [+0.000, +0.008]. I2 moderate + vigorous min + sitting: +0.004 [+0.001, +0.009]. J sleep in 5 bands: n 2,807, +0.001.",
             "Physical activity's +0.004 is statistically detectable but clinically negligible; it was not detectable in the smaller White-only cohort (+0.004 [−0.002, +0.009]).",
