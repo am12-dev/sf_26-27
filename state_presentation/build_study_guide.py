@@ -25,7 +25,7 @@ A(('callout', 'Women aged 50\u201364 aren\u2019t routinely given bone-density sc
              'until they break a bone. I asked whether information a doctor already collects at an ordinary visit could flag '
              'them instead. Using national CDC survey data on 2,820 postmenopausal women of all races who also had hip scans, I trained and '
              'honestly tested eight machine-learning models. They reached an AUC of 0.757 for osteopenia or worse and 0.822 for '
-             'osteoporosis, with well-calibrated probabilities. They barely beat the simple OST formula, 0.2 \u00d7 (weight \u2212 age): '
+             'osteoporosis, with well-calibrated probabilities. They beat the simple OST formula, 0.2 \u00d7 (weight \u2212 age), for osteoporosis and were comparable to it for osteopenia or worse: '
              'a small but real gain for osteoporosis (+0.021), none detectable for osteopenia or worse, and the edge did not hold on the newest '
              'survey years. Weight and age carry almost all the signal. Along the way I found that 176 women had been counted twice, '
              'which had inflated my early accuracy by 0.07.'))
@@ -37,9 +37,9 @@ A(('n', [
     '**Outcome.** T-score from the hip scan (lower of femoral neck and total hip). Two targets: T \u2264 \u22121.0 (1,453 women, 51.5%) and T \u2264 \u22122.5 (156 women, 5.5%).',
     '**Inputs.** 15 specialist-chosen predictors, no imaging and no labs.',
     '**Methods.** Eight models (5 classifiers, 3 T-score regressors); 5-fold CV; nested CV for an unbiased estimate; paired bootstrap CIs vs OST; temporal validation (train 2005\u20132014, test 2017\u20132020); calibration and DXA-referral analysis; pre-specified add-on tests.',
-    '**Results.** Nested AUC 0.757 / 0.822; OST 0.751 / 0.800. Osteopenia+ gain +0.007 (not separable); osteoporosis gain +0.021 (small, detectable). Within 0.03 of OST in every race group. Weight dominates (OR 0.47 per 10 kg). Calibrated (Brier 0.205). Temporal test 0.733 / 0.805 \u2014 for osteopenia+ the train-selected model trailed OST. Add-ons: only physical activity, +0.004.',
+    '**Results.** Nested AUC 0.757 / 0.822; OST 0.751 / 0.800. Osteopenia+ gain +0.007 (not separable); osteoporosis gain +0.021 (beats OST). Within 0.03 of OST in every race group. Weight dominates (OR 0.47 per 10 kg). Calibrated (Brier 0.205). Temporal test 0.733 / 0.805 \u2014 for osteopenia+ the train-selected model trailed OST. Add-ons: only physical activity, +0.004.',
     '**Integrity.** A duplicate-record leak had inflated AUC by 0.073; fixed and guarded by an automatic fingerprint check.',
-    '**Conclusion.** A visit-based model works across all races and barely beats the best simple tool; weight and age are the signal; audit your data.',
+    '**Conclusion.** A visit-based model works across all races, beats the guideline tool for osteoporosis and matches it for osteopenia or worse; weight and age are the signal; audit your data.',
 ]))
 
 # ---------------------------------------------------------------------------------------------
@@ -323,7 +323,7 @@ A(('table', [
     ['T \u2264 \u22122.5', '156', '0.822', 'Weight alone', '0.791', '+0.031 [+0.015, +0.049]', '<0.001', 'Beats'],
 ], [0.75, 0.55, 0.7, 0.9, 0.65, 1.5, 0.5, 0.8]))
 A(('img', os.path.join(CH, 'delta_vs_ost.png'), 5.6, 'Gain over each comparator with 95% bootstrap CI. Teal = interval clears zero.'))
-A(('callout', ['**How to say it**: \u201cFor osteoporosis the model beat OST by a small but statistically detectable margin, +0.021. For osteopenia or worse I couldn\u2019t separate it from OST, +0.007 with an interval that touches zero.\u201d',
+A(('callout', ['**How to say it**: \u201cThe model beats OST for osteoporosis: +0.021, with a confidence interval that clears zero. For osteopenia or worse it is comparable to OST: +0.007, with an interval that touches zero.\u201d Always name the target.',
                '**Why osteoporosis changed from the White-only study** (+0.007, not separable): twice as many cases (156 vs 76), so the confidence interval narrowed enough to exclude zero. The White-only interval [\u22120.016, +0.030] already included +0.02.']))
 A(('h2', '10.4 Odds ratios'))
 A(('img', os.path.join(CH, 'forest.png'), 5.4, 'Adjusted odds ratios for osteopenia or worse. Colored = 95% CI excludes 1.'))

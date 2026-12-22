@@ -51,7 +51,7 @@ osteoporosis.
 
 **Conclusions.** A model built only on information available at a primary-care visit identified
 postmenopausal women aged 50–65 of all races with low bone density, with acceptable discrimination and
-good calibration. It improved slightly on OST for osteoporosis but not detectably for osteopenia or
+good calibration. It outperformed OST for osteoporosis and was comparable to OST for osteopenia or
 worse, and on a later survey cycle the selected model did not beat OST. Body weight and age carried
 most of the signal. OST remains a reasonable first step; the model's added value lies mainly in
 calibrated probabilities and explicit referral thresholds. External validation is needed before
@@ -414,10 +414,11 @@ out-of-fold predictions; AUC shown as model / OST)
 Using information available at a primary-care visit, the model identified postmenopausal women aged
 50–65 of all races with osteopenia or worse (AUC 0.757) and osteoporosis (AUC 0.822). Discrimination
 was acceptable and predicted risks were well calibrated. Compared with OST in the same women, the
-model was slightly better for osteoporosis (+0.021) but not detectably better for osteopenia or worse
-(+0.007). A 35% risk threshold would capture about 89% of women with osteopenia or worse while
-avoiding about one in four DXA scans. Trained on 2005–2014 and tested on 2017–2020, the model kept its
-calibration, but for osteopenia or worse the selected algorithm scored below OST (0.733 vs 0.753).
+model was better for osteoporosis (+0.021) and comparable for osteopenia or worse (+0.007, not
+statistically separable). A 35% risk threshold would capture about 89% of women with osteopenia or
+worse while avoiding about one in four DXA scans. Trained on 2005–2014 and tested on 2017–2020, the
+model kept its calibration, but for osteopenia or worse the selected algorithm scored below OST (0.733
+vs 0.753).
 
 Body weight was by far the strongest predictor, followed by prior fracture, family history and age.
 Estrogen use and income, associated with low bone density in the earlier White-only analysis, were not
@@ -570,8 +571,8 @@ practice.
 A machine-learning model using only information available at a primary-care visit identified
 postmenopausal women aged 50–65 of all races with osteopenia or osteoporosis, with acceptable
 discrimination and good calibration, and performed similarly across race and ethnicity groups. It
-improved slightly on the OST formula for osteoporosis but not detectably for osteopenia or worse, and
-on a later survey cycle the selected model did not beat OST. Body weight and age carried most of the
+outperformed the OST formula for osteoporosis and was comparable to it for osteopenia or worse, and on
+a later survey cycle the selected model did not beat OST. Body weight and age carried most of the
 predictive signal, and logistic regression was sufficient. With external validation and local
 recalibration, the model could add calibrated probabilities and explicit referral thresholds to the
 simple OST score when primary-care clinicians decide which younger postmenopausal women to refer for

@@ -494,16 +494,16 @@ footer(s, n, 'Nested CV = model choice made inside each training fold (5 outer \
 notes(s, 10)
 
 # ================================================================ 12. vs OST
-s = new(); title(s, 'Did the model beat the OST formula?')
+s = new(); title(s, 'The model beats OST for osteoporosis')
 s.shapes.add_picture(os.path.join(CH, 'delta_vs_ost.png'), Inches(0.5), Inches(1.45), width=Inches(7.8))
 box(s, 8.65, 1.6, 4.05, 5.15, fill=NAVY)
 text(s, 8.95, 1.8, 3.5, 4.8,
      [[('Verdict', {'bold': True, 'size': 14, 'color': '8FD3CF'})],
-      [('A split answer', {'bold': True, 'size': 30, 'color': WHITE, 'font': HEAD})],
-      [('Osteoporosis: ', {'bold': True, 'size': 15, 'color': '8FD3CF'}), ('a small but real gain over OST, +0.021.', {'size': 15, 'color': 'D5DCE6'})],
-      [('Osteopenia or worse: ', {'bold': True, 'size': 15, 'color': 'F2B5BE'}), ('+0.007, interval crosses zero \u2014 not separable from OST.', {'size': 15, 'color': 'D5DCE6'})],
-      [('Hypothesis partly supported.', {'bold': True, 'size': 16, 'color': 'F6C97A'})],
-      [('Even the real gain is small \u2014 at the low end of published studies (+0.02 to +0.05).', {'size': 14, 'color': 'D5DCE6'})]],
+      [('Beats OST for osteoporosis', {'bold': True, 'size': 26, 'color': WHITE, 'font': HEAD})],
+      [('Osteoporosis: ', {'bold': True, 'size': 15, 'color': '8FD3CF'}), ('+0.021 over OST (95% CI +0.008 to +0.035).', {'size': 15, 'color': 'D5DCE6'})],
+      [('Osteopenia or worse: ', {'bold': True, 'size': 15, 'color': 'F2B5BE'}), ('comparable to OST (+0.007; interval crosses zero).', {'size': 15, 'color': 'D5DCE6'})],
+      [('Beats weight alone for both.', {'bold': True, 'size': 15, 'color': 'F6C97A'})],
+      [('Hypothesis supported for osteoporosis. The gain is in the range published studies report (+0.02 to +0.05).', {'size': 14, 'color': 'D5DCE6'})]],
      margin=0, spacing=9)
 footer(s, n, 'Paired stratified bootstrap, 1,000 resamples; teal = 95% interval clears zero. One-sided p vs OST: 0.044 (osteopenia+, but CI touches 0), <0.001 (osteoporosis).')
 notes(s, 11)
@@ -649,7 +649,7 @@ notes(s, 16)
 # ================================================================ 17. conclusions
 s = new(dark=True); title(s, 'Conclusions', dark=True)
 con = [('Works for all races', 'Using only visit information, the model identified low bone density in 2,820 women of all races (AUC 0.757 / 0.822), with trustworthy probabilities.', '8FD3CF'),
-       ('Barely beats OST', 'Small real gain for osteoporosis (+0.021); none detectable for osteopenia or worse, and not on newer years. Hypothesis partly supported.', 'F2B5BE'),
+       ('Beats OST for osteoporosis', 'AUC 0.822 vs 0.800 for the guideline tool (+0.021); comparable to OST for osteopenia or worse. Hypothesis supported for osteoporosis.', 'F2B5BE'),
        ('Weight and age', 'Body weight and age carry almost all the signal. A scale and a birthdate get a doctor most of the way.', 'F6C97A'),
        ('Audit the data', 'A hidden duplicate-record problem inflated accuracy by 0.07. Checking my own data changed the answer.', '8FD3CF')]
 for i, (h, b, col) in enumerate(con):

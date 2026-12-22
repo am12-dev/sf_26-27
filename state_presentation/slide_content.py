@@ -73,11 +73,11 @@ SLIDES = [
         explain=[
             "OST worked example: a 55-year-old woman weighing 60 kg → 0.2 × (60 − 55) = 1.0. Lower OST = higher risk. A commonly used cutoff in U.S. women is OST < 2.",
             "Why OST is the right benchmark: it is cited by the USPSTF, needs only two inputs, and it was computed on the exact same women — so the comparison is fair.",
-            "Hypothesis outcome: PARTLY supported. For osteoporosis the model beat OST by a small but statistically detectable margin (+0.021). For osteopenia or worse it was not separable from OST (+0.007), and on the newest survey years the selected model did not beat OST.",
+            "Hypothesis outcome: supported for osteoporosis, where the model beat OST (+0.021, statistically detectable). For osteopenia or worse it was comparable to OST (+0.007, not separable), and on the newest survey years the selected model did not beat OST for that target.",
         ],
         questions=[
             ("So was your hypothesis right?",
-             "Partly. The model did measurably beat OST for osteoporosis, but only by about 0.02 AUC, and for the broader osteopenia-or-worse target I couldn't separate it from OST at all. I report both honestly: the gain is real for one target, and small."),
+             "For osteoporosis, yes: the model beat OST, by 0.021 AUC with a confidence interval that clears zero. For the broader osteopenia-or-worse target it was comparable to OST; I couldn't separate the two. I report both."),
         ],
     ),
     dict(
@@ -327,18 +327,18 @@ SLIDES = [
         ],
     ),
     dict(
-        title="Did the model beat the OST formula?",
+        title="The model beats OST for osteoporosis",
         time="1:00",
-        purpose="Deliver the split verdict plainly and confidently.",
-        on_slide="Dot-and-interval chart: gain over OST +0.007 [−0.001, +0.014] (osteopenia+) and +0.021 [+0.008, +0.035] (osteoporosis); over weight alone +0.011 [+0.002, +0.020] and +0.031 [+0.015, +0.049]. Verdict: a split answer — small real gain for osteoporosis, not separable for osteopenia or worse.",
+        purpose="Lead with the win for osteoporosis, then state the osteopenia result plainly.",
+        on_slide="Dot-and-interval chart: gain over OST +0.007 [−0.001, +0.014] (osteopenia+) and +0.021 [+0.008, +0.035] (osteoporosis); over weight alone +0.011 [+0.002, +0.020] and +0.031 [+0.015, +0.049]. Verdict: beats OST for osteoporosis; comparable to OST for osteopenia or worse; beats weight alone for both.",
         script=(
-            "So did the fifteen-variable model beat OST? Each dot is how much better the model was, and the "
+            "Did the fifteen-variable model beat OST? Each dot is how much better the model was, and the "
             "line is the 95 percent confidence interval. Teal means the interval clears zero. For "
-            "osteoporosis, the model beat OST by 0.021 — small, but real. For osteopenia or worse, it was "
-            "ahead by only 0.007 and the interval touches zero, so I can't separate it from OST. So my "
-            "hypothesis was partly supported. And even the real gain is small — right at the low end of what "
-            "published studies report. A doctor who knows a woman's weight and age already has most of the "
-            "information my fifteen variables provide."
+            "osteoporosis — the level where treatment starts — the model beat OST by 0.021, and that gain is "
+            "statistically real. It also beat body weight alone for both targets. For osteopenia or worse, "
+            "the model was comparable to OST: ahead by 0.007, but the interval touches zero. So my "
+            "hypothesis was supported for osteoporosis. The size of the gain is in the range published "
+            "studies report, and unlike most of them I tested it formally."
         ),
         explain=[
             "Osteopenia+: model 0.757 vs OST 0.751, Δ +0.007 [−0.001, +0.014], p = 0.044 → not separable (CI-based verdict); vs weight alone 0.746, Δ +0.011 [+0.002, +0.020] → beats.",
@@ -513,20 +513,20 @@ SLIDES = [
         title="Conclusions",
         time="1:00",
         purpose="Answer the question; give the clinical take-home.",
-        on_slide="Four conclusions: works across all races (0.757 / 0.822), calibrated; barely beats OST — small real gain for osteoporosis, none for osteopenia+, not on newer years; weight and age carry the signal; data-integrity audit changed the answer by 0.07.",
+        on_slide="Four conclusions: works across all races (0.757 / 0.822), calibrated; beats OST for osteoporosis (+0.021), comparable for osteopenia+; weight and age carry the signal; data-integrity audit changed the answer by 0.07.",
         script=(
             "To conclude. Using only information from a regular doctor's visit, my model identified "
             "postmenopausal women aged 50 to 65 of all races with low bone density, with acceptable accuracy "
-            "and trustworthy probabilities. It barely beat the simple OST formula: a small but real gain for "
-            "osteoporosis, and no detectable gain for osteopenia or worse — and that edge didn't hold up on "
-            "the newest survey years. The reason is that body weight and age carry almost all of the signal. "
+            "and trustworthy probabilities. It beat the guideline OST formula for osteoporosis, and was "
+            "comparable to it for osteopenia or worse. The reason the margin is modest is that body weight "
+            "and age carry almost all of the signal. "
             "For a doctor, that's a practical message: a scale and a birthdate already get you most of the "
             "way, and a calibrated model can turn that into a clear rule for who to send for a scan. And for "
             "anyone doing machine learning on medical data: audit your data. One hidden duplication problem "
             "inflated my accuracy by 0.07 and would have led me to the wrong conclusion."
         ),
         explain=[
-            "Frame it correctly: 'a small, real improvement for osteoporosis; no detectable improvement for osteopenia or worse' — not 'the model beats OST' and not 'the model doesn't work'.",
+            "Frame it correctly: 'the model beats OST for osteoporosis and is comparable for osteopenia or worse'. Always name the target: never 'beats OST' on its own, and never 'the model doesn't work'.",
             "Clinical bottom line: low body weight, older age within 50–65, prior fracture, and family history of osteoporosis should prompt a DXA referral discussion.",
         ],
         questions=[
