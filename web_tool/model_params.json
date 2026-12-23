@@ -1,0 +1,176 @@
+{
+  "description": "Osteopenia-or-worse (T <= -1.0) risk, unweighted L2 logistic regression, NHANES 2005-March 2020, 2,820 postmenopausal women aged 50-65, all races, no race input.",
+  "target": "at_risk (T <= -1.0)",
+  "intercept": 0.03404478314950195,
+  "features": {
+    "age": {
+      "median": 59.0,
+      "mean": 58.33900709219858,
+      "scale": 4.336301869998342,
+      "coef": 0.1728378171333528
+    },
+    "bmi": {
+      "median": 28.8,
+      "mean": 29.547475177304968,
+      "scale": 6.449061892944525,
+      "coef": 0.25693988402304585
+    },
+    "weight_kg": {
+      "median": 73.55,
+      "mean": 76.10205673758865,
+      "scale": 17.809851575622886,
+      "coef": -1.329790423958015
+    },
+    "years_since_menopause": {
+      "median": 11.0,
+      "mean": 12.313475177304964,
+      "scale": 8.396066453689722,
+      "coef": 0.11425547107739226
+    },
+    "ever_used_estrogen": {
+      "median": 0.0,
+      "mean": 0.3326241134751773,
+      "scale": 0.4711531731932087,
+      "coef": -0.05907325660081349
+    },
+    "diabetes": {
+      "median": 0.0,
+      "mean": 0.16453900709219857,
+      "scale": 0.37076397106152587,
+      "coef": -0.09546442332426404
+    },
+    "ever_smoked": {
+      "median": 0.0,
+      "mean": 0.41205673758865247,
+      "scale": 0.49220522406456524,
+      "coef": 0.07176686545346463
+    },
+    "alcohol_zero": {
+      "median": 0.0,
+      "mean": 0.25460992907801416,
+      "scale": 0.43564172561050984,
+      "coef": 0.008866281735249308
+    },
+    "alcohol_3plus": {
+      "median": 0.0,
+      "mean": 0.10177304964539007,
+      "scale": 0.30234962545250005,
+      "coef": -0.053656587934707074
+    },
+    "any_prior_fracture": {
+      "median": 0.0,
+      "mean": 0.11241134751773049,
+      "scale": 0.31587186716606863,
+      "coef": 0.23317795061678942
+    },
+    "steroid_use": {
+      "median": 0.0,
+      "mean": 0.07553191489361702,
+      "scale": 0.2642476957820454,
+      "coef": 0.03351850259711052
+    },
+    "poverty_income_ratio": {
+      "median": 2.56,
+      "mean": 2.78040780141844,
+      "scale": 1.599459242731429,
+      "coef": -0.0048978052529416475
+    },
+    "parental_hip_fracture": {
+      "median": 0.0,
+      "mean": 0.10531914893617021,
+      "scale": 0.3069642093201274,
+      "coef": 0.057941942016038445
+    },
+    "family_hx_osteoporosis": {
+      "median": 0.0,
+      "mean": 0.1875886524822695,
+      "scale": 0.39038333717277923,
+      "coef": 0.12352586458495934
+    },
+    "phq9_score": {
+      "median": 2.0,
+      "mean": 3.948581560283688,
+      "scale": 4.895342421184946,
+      "coef": 0.08965398629194272
+    },
+    "sleep_hrs": {
+      "median": 7.0,
+      "mean": 6.975354609929078,
+      "scale": 1.5033104303963047,
+      "coef": 0.0357333182381136
+    }
+  },
+  "referral_threshold": 0.35,
+  "performance": {
+    "n": 2820,
+    "cases": 1453,
+    "oof_auc": 0.756,
+    "ost_auc": 0.751,
+    "oof_auc_same_women_as_ost": 0.757,
+    "n_with_weight": 2814,
+    "brier": 0.2,
+    "calibration_slope": 0.96,
+    "mean_predicted": 0.516,
+    "observed": 0.515,
+    "bands": [
+      {
+        "band": "Under 30%",
+        "n": 567,
+        "predicted": 0.174,
+        "observed": 0.19
+      },
+      {
+        "band": "30-50%",
+        "n": 682,
+        "predicted": 0.405,
+        "observed": 0.403
+      },
+      {
+        "band": "50-70%",
+        "n": 848,
+        "predicted": 0.599,
+        "observed": 0.578
+      },
+      {
+        "band": "70%+",
+        "n": 723,
+        "predicted": 0.791,
+        "observed": 0.802
+      }
+    ],
+    "thresholds": [
+      {
+        "threshold": 0.3,
+        "flagged": 2253,
+        "sensitivity": 0.926,
+        "ppv": 0.597,
+        "osteoporosis_found": 152,
+        "osteoporosis_total": 156
+      },
+      {
+        "threshold": 0.35,
+        "flagged": 2113,
+        "sensitivity": 0.891,
+        "ppv": 0.613,
+        "osteoporosis_found": 152,
+        "osteoporosis_total": 156
+      },
+      {
+        "threshold": 0.4,
+        "flagged": 1933,
+        "sensitivity": 0.842,
+        "ppv": 0.633,
+        "osteoporosis_found": 150,
+        "osteoporosis_total": 156
+      },
+      {
+        "threshold": 0.5,
+        "flagged": 1571,
+        "sensitivity": 0.736,
+        "ppv": 0.681,
+        "osteoporosis_found": 144,
+        "osteoporosis_total": 156
+      }
+    ]
+  }
+}

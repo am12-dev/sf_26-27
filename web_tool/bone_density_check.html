@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bone Density Check: should I ask my doctor about a scan?</title>
+<style>
+  :root {
+    --navy: #1B2A41; --teal: #0E7C7B; --coral: #D1495B; --amber: #E9A23B;
+    --ink: #23262B; --muted: #5A6270; --tint: #EEF3F6; --tint2: #E3F1F0; --line: #D5DCE3;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: Calibri, "Segoe UI", Arial, sans-serif; color: var(--ink);
+         background: #fff; font-size: 18px; line-height: 1.45; }
+  header { background: var(--navy); color: #fff; padding: 28px 20px 24px; }
+  header .wrap, main { max-width: 860px; margin: 0 auto; }
+  header h1 { font-family: Cambria, Georgia, serif; font-size: 34px; margin: 0 0 8px; line-height: 1.15; }
+  header p { margin: 0; color: #D5DCE6; font-size: 18px; }
+  main { padding: 20px; }
+  .notice { background: #FBE3E6; border-radius: 10px; padding: 14px 18px; margin: 4px 0 22px; font-size: 16px; }
+  .card { background: var(--tint); border-radius: 14px; padding: 20px 22px 14px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 4px; font-family: Cambria, Georgia, serif; color: var(--navy); font-size: 24px;
+             display: flex; align-items: center; gap: 12px; }
+  .num { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: var(--teal);
+         color: #fff; font-size: 18px; align-items: center; justify-content: center; flex: none; }
+  .card .sub { color: var(--muted); font-size: 16px; margin: 0 0 12px 46px; }
+  .q { margin: 0 0 14px; padding: 0; border: 0; }
+  .q > legend, .q > label.lab { font-weight: 600; display: block; margin-bottom: 6px; padding: 0; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 15px; display: block; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opts label { background: #fff; border: 1.5px solid var(--line); border-radius: 999px; padding: 7px 16px;
+                cursor: pointer; font-size: 17px; user-select: none; }
+  .opts input { position: absolute; opacity: 0; pointer-events: none; }
+  .opts label:has(input:checked) { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .opts label:has(input:focus-visible) { outline: 3px solid var(--amber); }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  input[type=number], select { font-size: 18px; padding: 8px 10px; border: 1.5px solid var(--line);
+                               border-radius: 8px; background: #fff; width: 120px; }
+  select { width: auto; }
+  .unit { color: var(--muted); }
+  .unsure { font-size: 16px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } header h1 { font-size: 27px; } }
+  details.mood { background: #fff; border-radius: 10px; padding: 0; }
+  details.mood summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: var(--teal); }
+  table.phq { width: 100%; border-collapse: collapse; font-size: 16px; }
+  table.phq th { background: var(--navy); color: #fff; font-weight: 600; padding: 8px 6px; font-size: 14px; }
+  table.phq th:first-child { text-align: left; padding-left: 14px; }
+  table.phq td { border-top: 1px solid var(--line); padding: 8px 6px; text-align: center; }
+  table.phq td:first-child { text-align: left; padding-left: 14px; }
+  table.phq tr:nth-child(even) td { background: #F7FAFB; }
+  table.phq input { width: 20px; height: 20px; accent-color: var(--teal); cursor: pointer; }
+  .crisis { display: none; background: #FFF4E0; border: 2px solid var(--amber); border-radius: 10px;
+            padding: 12px 16px; margin: 12px 0 4px; font-size: 16px; }
+  .crisis.show { display: block; }
+  button.go { display: block; width: 100%; background: var(--coral); color: #fff; border: 0; border-radius: 12px;
+              font-size: 22px; font-weight: 700; padding: 16px; cursor: pointer; margin: 6px 0 22px; }
+  button.go:hover { filter: brightness(1.05); }
+  .error { color: var(--coral); font-weight: 600; margin: -10px 0 18px; }
+  #result { display: none; border-radius: 16px; overflow: hidden; margin-bottom: 22px; border: 2px solid var(--navy); }
+  #result .top { background: var(--navy); color: #fff; padding: 22px; }
+  #result .big { font-family: Cambria, Georgia, serif; font-size: 46px; font-weight: 700; line-height: 1.1; }
+  #result .msg { font-size: 22px; font-weight: 700; margin-top: 8px; }
+  #result .body { padding: 20px 22px; }
+  .people { display: flex; gap: 6px; margin: 14px 0 6px; flex-wrap: nowrap; max-width: 400px; }
+  .people svg { flex: 1 1 0; min-width: 0; max-width: 34px; height: auto; aspect-ratio: 34 / 46; }
+  .bar { position: relative; height: 18px; border-radius: 9px; margin: 18px 0 28px;
+         background: linear-gradient(90deg, var(--teal) 0%, var(--teal) 35%, var(--amber) 35%, var(--amber) 60%, var(--coral) 60%); }
+  .bar .pin { position: absolute; top: -8px; width: 6px; height: 34px; background: var(--navy); border-radius: 3px; transform: translateX(-3px); }
+  .bar .lab { position: absolute; top: 22px; font-size: 13px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+  .factors { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .factors { grid-template-columns: 1fr; } }
+  .factors div { background: var(--tint); border-radius: 10px; padding: 12px 16px; }
+  .factors h3 { margin: 0 0 6px; font-size: 17px; }
+  .factors ul { margin: 0; padding-left: 20px; font-size: 16px; }
+  .next { background: var(--tint2); border-radius: 10px; padding: 14px 18px; margin-top: 16px; }
+  .next h3 { margin: 0 0 6px; color: var(--teal); }
+  .small { font-size: 15px; color: var(--muted); }
+  details.about { background: var(--tint); border-radius: 14px; padding: 4px 22px; margin-bottom: 30px; }
+  details.about summary { cursor: pointer; font-weight: 700; color: var(--navy); padding: 12px 0; font-size: 19px; }
+  details.about p, details.about li { font-size: 16px; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 10px 20px 30px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Bone Density Check</h1>
+  <p>For women aged 50&ndash;65 after menopause. Answer a few questions to see whether it may be worth asking your doctor about a bone density (DXA) scan.</p>
+</div></header>
+
+<main>
+<div class="notice"><strong>Please read:</strong> this is a student science research project, not a medical test and not a diagnosis.
+It has not been tested in clinics. Your answers stay on this device: nothing is sent or saved. Always follow your own doctor&rsquo;s advice.</div>
+
+<form id="f" novalidate>
+
+<!-- 1 -->
+<section class="card">
+  <h2><span class="num">1</span>About you</h2>
+  <p class="sub">The tool was built from women aged 50 to 65 whose periods had stopped for at least a year.</p>
+  <div class="two">
+    <div class="q"><label class="lab" for="age">Your age</label>
+      <div class="row"><input type="number" id="age" min="18" max="110" inputmode="numeric"> <span class="unit">years</span></div></div>
+    <fieldset class="q"><legend>Has it been 12 months or more since your last menstrual period?</legend>
+      <div class="opts">
+        <label><input type="radio" name="meno" value="yes">Yes</label>
+        <label><input type="radio" name="meno" value="no">No</label>
+        <label><input type="radio" name="meno" value="unsure">Not sure</label></div></fieldset>
+  </div>
+  <div class="q"><label class="lab" for="menoAge">About how old were you when your periods stopped?
+      <span class="hint">Include stopping because of surgery (hysterectomy) if you know the age.</span></label>
+    <div class="row"><input type="number" id="menoAge" min="20" max="70" inputmode="numeric"> <span class="unit">years old</span>
+      <label class="unsure"><input type="checkbox" id="menoAgeUnsure"> Not sure</label></div></div>
+  <fieldset class="q"><legend>Has a doctor already told you that you have osteoporosis, or are you taking a medicine for it?</legend>
+    <div class="opts">
+      <label><input type="radio" name="dx" value="no">No</label>
+      <label><input type="radio" name="dx" value="yes">Yes</label></div></fieldset>
+</section>
+
+<!-- 2 -->
+<section class="card">
+  <h2><span class="num">2</span>Height and weight</h2>
+  <p class="sub">Body weight is the single most important answer. A recent weight from a scale works best.</p>
+  <fieldset class="q"><legend>Units</legend>
+    <div class="opts">
+      <label><input type="radio" name="units" value="us" checked>Pounds, feet and inches</label>
+      <label><input type="radio" name="units" value="metric">Kilograms and centimetres</label></div></fieldset>
+  <div class="two">
+    <div class="q"><label class="lab" for="wt">Weight</label>
+      <div class="row"><input type="number" id="wt" inputmode="decimal"> <span class="unit" id="wtUnit">lb</span></div></div>
+    <div class="q"><span class="lab" style="font-weight:600;display:block;margin-bottom:6px">Height</span>
+      <div class="row" id="htUS"><input type="number" id="ft" style="width:80px" aria-label="Height, feet" inputmode="numeric"> <span class="unit">ft</span>
+        <input type="number" id="inch" style="width:80px" aria-label="Height, inches" inputmode="decimal"> <span class="unit">in</span></div>
+      <div class="row" id="htM" hidden><input type="number" id="cm" aria-label="Height, centimetres" inputmode="decimal"> <span class="unit">cm</span></div></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="card">
+  <h2><span class="num">3</span>Health history</h2>
+  <p class="sub">Answer &ldquo;Not sure&rdquo; if you don&rsquo;t know; the tool will use a typical answer.</p>
+  <div id="yesno"></div>
+</section>
+
+<!-- 4 -->
+<section class="card">
+  <h2><span class="num">4</span>Lifestyle and home</h2>
+  <div class="two">
+    <fieldset class="q"><legend>In the past year, on days you drank alcohol, how many drinks did you usually have?
+        <span class="hint">One drink = a can of beer, a glass of wine or a shot of liquor.</span></legend>
+      <div class="opts">
+        <label><input type="radio" name="alc" value="none">I didn&rsquo;t drink</label>
+        <label><input type="radio" name="alc" value="low">1&ndash;2</label>
+        <label><input type="radio" name="alc" value="high">3 or more</label>
+        <label><input type="radio" name="alc" value="unsure">Not sure</label></div></fieldset>
+    <div class="q"><label class="lab" for="sleep">How many hours do you usually sleep at night?</label>
+      <div class="row"><input type="number" id="sleep" min="2" max="14" step="0.5" inputmode="decimal"> <span class="unit">hours</span>
+        <label class="unsure"><input type="checkbox" id="sleepUnsure"> Not sure</label></div></div>
+  </div>
+  <div class="q"><span class="lab" style="font-weight:600;display:block;margin-bottom:6px">Household income
+      <span class="hint">Used only to estimate income compared with the poverty line, as the national survey did. You can skip it.</span></span>
+    <div class="row">
+      <label class="unit" for="hh">People in household</label>
+      <select id="hh"><option value="">Choose</option><option>1</option><option>2</option><option>3</option><option>4</option>
+        <option>5</option><option>6</option><option>7</option><option value="8">8 or more</option></select>
+      <label class="unit" for="inc">Yearly income</label>
+      <select id="inc"><option value="">Prefer not to say</option>
+        <option value="10000">Under $15,000</option><option value="20000">$15,000&ndash;24,999</option>
+        <option value="30000">$25,000&ndash;34,999</option><option value="42500">$35,000&ndash;49,999</option>
+        <option value="62500">$50,000&ndash;74,999</option><option value="87500">$75,000&ndash;99,999</option>
+        <option value="150000">$100,000 or more</option></select>
+    </div></div>
+</section>
+
+<!-- 5 -->
+<section class="card">
+  <h2><span class="num">5</span>Mood over the last two weeks</h2>
+  <p class="sub">Nine short questions (the PHQ-9). Mood was a small factor in the model. You can skip this section.</p>
+  <details class="mood" open>
+    <summary>Over the last 2 weeks, how often have you been bothered by&hellip;</summary>
+    <table class="phq" id="phq">
+      <thead><tr><th scope="col">Problem</th><th scope="col">Not at all</th><th scope="col">Several days</th>
+        <th scope="col">More than half the days</th><th scope="col">Nearly every day</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="crisis" id="crisis" role="alert"><strong>You are not alone.</strong> If you are having thoughts of hurting yourself,
+      please call or text <strong>988</strong> (Suicide &amp; Crisis Lifeline, U.S.) or talk to your doctor today. If you are in danger, call 911.</div>
+  </details>
+</section>
+
+<p class="error" id="err" role="alert"></p>
+<button type="submit" class="go">See my result</button>
+</form>
+
+<section id="result" aria-live="polite"></section>
+
+<details class="about">
+  <summary>How this tool was made, and how accurate it is</summary>
+  <p>It uses a statistical model (logistic regression) built from the CDC&rsquo;s National Health and Nutrition Examination Survey
+  (NHANES, 2005 to March 2020). The model learned from <strong>2,820 postmenopausal women aged 50&ndash;65 of all races</strong> who answered
+  these same questions and also had a hip bone-density scan. It estimates the chance of <strong>osteopenia or osteoporosis</strong>
+  (a T-score of &minus;1.0 or lower). Race is not used.</p>
+  <ul>
+    <li><strong>How well it sorts women:</strong> it ranks a woman with low bone density above one without it about
+      76% of the time (AUC 0.76), tested on women it had not seen.</li>
+    <li><strong>Are its numbers honest?</strong> When it said 40% for a group of women, 40% of them really had low bone density;
+      when it said 79%, 80% did.</li>
+    <li><strong>The &ldquo;talk to your doctor&rdquo; line (35%)</strong> was above the estimate for 89% of the women who had osteopenia or worse,
+      and for 152 of the 156 who had osteoporosis. But about half of all women this age have osteopenia, so many people will see it.</li>
+    <li>Body weight and age carry most of the information. A past broken bone, a parent with osteoporosis and more years since
+      menopause also raise the estimate.</li>
+  </ul>
+  <p><strong>Limits:</strong> not tested in doctors&rsquo; offices or outside this survey; answers are self-reported; it predicts bone density,
+  not whether you will break a bone; it is not designed for men, for women under 50 or over 65, or for women still having periods.
+  U.S. guidelines recommend a bone density scan for all women 65 and older, and for younger postmenopausal women at increased risk.</p>
+</details>
+</main>
+<footer>Student science fair project. Not medical advice. Model and code: NHANES public data.</footer>
+
+<script>
+const MODEL = {"intercept": 0.03404478314950195, "features": {"age": {"median": 59.0, "mean": 58.33900709219858, "scale": 4.336301869998342, "coef": 0.1728378171333528}, "bmi": {"median": 28.8, "mean": 29.547475177304968, "scale": 6.449061892944525, "coef": 0.25693988402304585}, "weight_kg": {"median": 73.55, "mean": 76.10205673758865, "scale": 17.809851575622886, "coef": -1.329790423958015}, "years_since_menopause": {"median": 11.0, "mean": 12.313475177304964, "scale": 8.396066453689722, "coef": 0.11425547107739226}, "ever_used_estrogen": {"median": 0.0, "mean": 0.3326241134751773, "scale": 0.4711531731932087, "coef": -0.05907325660081349}, "diabetes": {"median": 0.0, "mean": 0.16453900709219857, "scale": 0.37076397106152587, "coef": -0.09546442332426404}, "ever_smoked": {"median": 0.0, "mean": 0.41205673758865247, "scale": 0.49220522406456524, "coef": 0.07176686545346463}, "alcohol_zero": {"median": 0.0, "mean": 0.25460992907801416, "scale": 0.43564172561050984, "coef": 0.008866281735249308}, "alcohol_3plus": {"median": 0.0, "mean": 0.10177304964539007, "scale": 0.30234962545250005, "coef": -0.053656587934707074}, "any_prior_fracture": {"median": 0.0, "mean": 0.11241134751773049, "scale": 0.31587186716606863, "coef": 0.23317795061678942}, "steroid_use": {"median": 0.0, "mean": 0.07553191489361702, "scale": 0.2642476957820454, "coef": 0.03351850259711052}, "poverty_income_ratio": {"median": 2.56, "mean": 2.78040780141844, "scale": 1.599459242731429, "coef": -0.0048978052529416475}, "parental_hip_fracture": {"median": 0.0, "mean": 0.10531914893617021, "scale": 0.3069642093201274, "coef": 0.057941942016038445}, "family_hx_osteoporosis": {"median": 0.0, "mean": 0.1875886524822695, "scale": 0.39038333717277923, "coef": 0.12352586458495934}, "phq9_score": {"median": 2.0, "mean": 3.948581560283688, "scale": 4.895342421184946, "coef": 0.08965398629194272}, "sleep_hrs": {"median": 7.0, "mean": 6.975354609929078, "scale": 1.5033104303963047, "coef": 0.0357333182381136}}, "referral_threshold": 0.35};
+
+// ---------------------------------------------------------------- questions
+const YESNO = [
+  ['fracture', 'any_prior_fracture', 'Has a doctor ever told you that you broke your hip, wrist or spine?'],
+  ['steroid', 'steroid_use', 'Have you ever taken prednisone or cortisone pills nearly every day for a month or longer?'],
+  ['estrogen', 'ever_used_estrogen', 'Have you ever used female hormones (estrogen) such as pills, patches or creams? Do not count birth control.'],
+  ['diabetes', 'diabetes', 'Has a doctor told you that you have diabetes? (Not only during pregnancy; answer No for borderline.)'],
+  ['smoked', 'ever_smoked', 'Have you smoked at least 100 cigarettes in your whole life?'],
+  ['parentHip', 'parental_hip_fracture', 'Did your mother or father ever break a hip?'],
+  ['famOP', 'family_hx_osteoporosis', 'Has either of your parents been told by a doctor they had osteoporosis or brittle bones?'],
+];
+const PHQ = ['Little interest or pleasure in doing things', 'Feeling down, depressed or hopeless',
+  'Trouble falling or staying asleep, or sleeping too much', 'Feeling tired or having little energy',
+  'Poor appetite or overeating', 'Feeling bad about yourself, or that you are a failure or have let yourself or your family down',
+  'Trouble concentrating on things, such as reading or watching TV',
+  'Moving or speaking so slowly that others noticed, or being so fidgety or restless that you moved around a lot more than usual',
+  'Thoughts that you would be better off dead, or of hurting yourself'];
+
+const yn = document.getElementById('yesno');
+yn.className = 'two';
+for (const [id, , text] of YESNO) {
+  yn.insertAdjacentHTML('beforeend', `<fieldset class="q"><legend>${text}</legend><div class="opts">
+    <label><input type="radio" name="${id}" value="1">Yes</label>
+    <label><input type="radio" name="${id}" value="0">No</label>
+    <label><input type="radio" name="${id}" value="unsure">Not sure</label></div></fieldset>`);
+}
+const tb = document.querySelector('#phq tbody');
+PHQ.forEach((q, i) => {
+  const cells = [0, 1, 2, 3].map(v =>
+    `<td><input type="radio" name="phq${i}" value="${v}" aria-label="${q}: ${['Not at all','Several days','More than half the days','Nearly every day'][v]}"></td>`).join('');
+  tb.insertAdjacentHTML('beforeend', `<tr><td>${i + 1}. ${q}</td>${cells}</tr>`);
+});
+document.querySelectorAll('input[name=phq8]').forEach(r => r.addEventListener('change', () =>
+  document.getElementById('crisis').classList.toggle('show', +r.value > 0 && r.checked)));
+
+// unit toggle
+document.querySelectorAll('input[name=units]').forEach(r => r.addEventListener('change', () => {
+  const us = document.querySelector('input[name=units]:checked').value === 'us';
+  document.getElementById('wtUnit').textContent = us ? 'lb' : 'kg';
+  document.getElementById('htUS').hidden = !us; document.getElementById('htM').hidden = us;
+}));
+const unsureToggle = (box, field) => document.getElementById(box).addEventListener('change', e => {
+  const f = document.getElementById(field); f.disabled = e.target.checked; if (e.target.checked) f.value = '';
+});
+unsureToggle('menoAgeUnsure', 'menoAge'); unsureToggle('sleepUnsure', 'sleep');
+
+// ---------------------------------------------------------------- helpers
+const val = id => { const v = parseFloat(document.getElementById(id).value); return Number.isFinite(v) ? v : null; };
+const radio = name => { const r = document.querySelector(`input[name=${name}]:checked`); return r ? r.value : null; };
+// 2025 HHS poverty guidelines, 48 contiguous states: $15,650 for one person + $5,500 per extra person.
+const povertyLine = n => 15650 + 5500 * (n - 1);
+
+function predict(x) {
+  // x: feature -> value or null (null = use the training median, exactly as the model was validated)
+  let logit = MODEL.intercept; const contrib = {};
+  for (const [f, p] of Object.entries(MODEL.features)) {
+    const v = (x[f] === null || x[f] === undefined) ? p.median : x[f];
+    contrib[f] = p.coef * (v - p.median) / p.scale;          // vs a woman with typical answers
+    logit += p.coef * (v - p.mean) / p.scale;
+  }
+  return { p: 1 / (1 + Math.exp(-logit)), contrib };
+}
+
+// ---------------------------------------------------------------- submit
+document.getElementById('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = document.getElementById('err'); err.textContent = '';
+  const out = document.getElementById('result');
+  const age = val('age'), meno = radio('meno'), dx = radio('dx');
+  const us = radio('units') === 'us';
+  let kg = val('wt'), cm;
+  if (us) { kg = kg === null ? null : kg * 0.45359237;
+            const ft = val('ft'), inch = val('inch') ?? 0; cm = ft === null ? null : (ft * 12 + inch) * 2.54; }
+  else cm = val('cm');
+
+  if (age === null || kg === null || cm === null || !meno) {
+    err.textContent = 'Please enter your age, weight, height, and whether your periods have stopped for 12 months.';
+    return;
+  }
+  if (kg < 25 || kg > 250 || cm < 120 || cm > 210) { err.textContent = 'Please check your height and weight, and the units.'; return; }
+
+  // who the tool is for
+  let stop = null;
+  if (age < 50 || age > 65) stop = age > 65
+    ? 'U.S. guidelines recommend a bone density scan for <strong>all women aged 65 and older</strong>. Please ask your doctor about one if you have not had it.'
+    : 'This tool was built for women aged 50&ndash;65, so it can&rsquo;t give you a reliable estimate. If you have risk factors such as a past broken bone or low body weight, mention bone health to your doctor.';
+  else if (meno === 'no') stop = 'This tool was built for women whose periods have stopped for at least 12 months, so it can&rsquo;t give you a reliable estimate yet. Bone loss speeds up after menopause, so this is a good topic for a future check-up.';
+  else if (dx === 'yes') stop = 'Because you already have a diagnosis or treatment, please <strong>keep following your doctor&rsquo;s plan</strong>. This tool is meant for women who have not been checked.';
+  if (stop) { out.innerHTML = `<div class="top"><div class="msg">${stop}</div></div>`; out.style.display = 'block'; out.scrollIntoView({behavior: 'smooth'}); return; }
+
+  const x = {}; let unsure = 0;
+  x.age = age; x.weight_kg = kg; x.bmi = kg / Math.pow(cm / 100, 2);
+  const ma = val('menoAge');
+  x.years_since_menopause = (ma !== null && ma >= 20 && ma <= 70 && ma <= age) ? age - ma : null;
+  if (x.years_since_menopause === null) unsure++;
+  for (const [id, f] of YESNO) { const r = radio(id); x[f] = (r === '1' || r === '0') ? +r : null; if (x[f] === null) unsure++; }
+  const alc = radio('alc');
+  if (alc === 'none') { x.alcohol_zero = 1; x.alcohol_3plus = 0; }
+  else if (alc === 'low') { x.alcohol_zero = 0; x.alcohol_3plus = 0; }
+  else if (alc === 'high') { x.alcohol_zero = 0; x.alcohol_3plus = 1; }
+  else { x.alcohol_zero = null; x.alcohol_3plus = null; unsure++; }
+  const sl = val('sleep'); x.sleep_hrs = (sl !== null && sl >= 2 && sl <= 14) ? sl : null; if (x.sleep_hrs === null) unsure++;
+  const hh = val('hh'), inc = val('inc');
+  x.poverty_income_ratio = (hh && inc) ? Math.min(5, inc / povertyLine(hh)) : null; if (x.poverty_income_ratio === null) unsure++;
+  const phq = PHQ.map((_, i) => radio('phq' + i)).filter(v => v !== null).map(Number);
+  x.phq9_score = phq.length >= 5 ? phq.reduce((a, b) => a + b, 0) : null;   // same rule as the study: at least 5 of 9 answered
+  if (x.phq9_score === null) unsure++;
+
+  const { p, contrib } = predict(x);
+  render(p, contrib, unsure, radio('phq8'));
+});
+
+const WORDS = {
+  body: ['Lower body weight', 'Higher body weight'],
+  age: ['Older age', 'Younger age'],
+  years_since_menopause: ['More years since menopause', 'Fewer years since menopause'],
+  any_prior_fracture: ['A past broken hip, wrist or spine', null],
+  family_hx_osteoporosis: ['A parent with osteoporosis', null],
+  parental_hip_fracture: ['A parent who broke a hip', null],
+  steroid_use: ['Past steroid pills', null],
+  ever_smoked: ['Smoking history', null],
+  ever_used_estrogen: [null, 'Past estrogen use'],
+  diabetes: [null, 'Diabetes (linked with denser bone)'],
+  phq9_score: ['More mood symptoms', 'Fewer mood symptoms'],
+};
+
+function render(p, contrib, unsure, phq9) {
+  const pct = Math.round(p * 100), ten = Math.round(p * 10);
+  const band = p < MODEL.referral_threshold ? 0 : (p < 0.6 ? 1 : 2);
+  const head = [
+    'Your estimate is lower than for most women your age.',
+    'Worth a conversation with your doctor.',
+    'Please talk with your doctor about a bone density scan.'][band];
+  const colors = ['#0E7C7B', '#E9A23B', '#D1495B'];
+  const person = on => `<svg viewBox="0 0 34 46" aria-hidden="true"><circle cx="17" cy="9" r="7.5" fill="${on ? colors[band] : '#C9D3E0'}"/>
+    <path d="M4 44 C4 26 9 19 17 19 C25 19 30 26 30 44 Z" fill="${on ? colors[band] : '#C9D3E0'}"/></svg>`;
+
+  // combine weight and BMI into one "body weight" factor (they come from the same scale and height)
+  const c = { ...contrib }; c.body = (c.weight_kg || 0) + (c.bmi || 0); delete c.weight_kg; delete c.bmi;
+  c.alcohol = (c.alcohol_zero || 0) + (c.alcohol_3plus || 0); delete c.alcohol_zero; delete c.alcohol_3plus;
+  delete c.poverty_income_ratio; delete c.alcohol;   // negligible effects; not shown
+  const ups = [], downs = [];
+  for (const [f, v] of Object.entries(c).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))) {
+    if (Math.abs(v) < 0.04 || !WORDS[f]) continue;
+    const w = v > 0 ? WORDS[f][0] : WORDS[f][1];
+    if (w) (v > 0 ? ups : downs).push(w);
+  }
+  const li = a => a.length ? a.slice(0, 4).map(t => `<li>${t}</li>`).join('') : '<li>Nothing stood out</li>';
+
+  const next = [
+    `<h3>What you can do</h3><p>A scan may not be needed right now. Keep bones strong with weight-bearing exercise, enough calcium and vitamin D, and not smoking.
+     Mention bone health at your next check-up, especially if anything changes (for example, a broken bone or losing weight).
+     U.S. guidelines recommend a scan for all women at 65.</p>`,
+    `<h3>What you can do</h3><p>Bring this result to your next appointment and ask: <em>&ldquo;Should I have a bone density (DXA) scan?&rdquo;</em>
+     Your doctor knows your full history and can decide with you. The scan is quick, painless and uses very little radiation.</p>`,
+    `<h3>What you can do</h3><p>Please make an appointment and ask: <em>&ldquo;Should I have a bone density (DXA) scan?&rdquo;</em>
+     Many women with answers like yours have low bone density without knowing it. If it is found early, there are effective ways to protect your bones.</p>`][band];
+
+  const out = document.getElementById('result');
+  out.innerHTML = `
+    <div class="top">
+      <div class="big">About ${ten} in 10</div>
+      <div>women with answers like yours had lower-than-normal bone density (osteopenia or osteoporosis) on a scan. Estimate: ${pct}%.</div>
+      <div class="msg">${head}</div>
+    </div>
+    <div class="body">
+      <div class="people" role="img" aria-label="${ten} out of 10 figures highlighted">${Array.from({length: 10}, (_, i) => person(i < ten)).join('')}</div>
+      <div class="bar" aria-hidden="true"><div class="pin" style="left:${Math.min(99, Math.max(1, pct))}%"></div>
+        <span class="lab" style="left:17%">lower</span><span class="lab" style="left:47%">talk to your doctor</span><span class="lab" style="left:80%">higher</span></div>
+      <div class="factors">
+        <div><h3>What raised your estimate</h3><ul>${li(ups)}</ul></div>
+        <div><h3>What lowered it</h3><ul>${li(downs)}</ul></div>
+      </div>
+      <div class="next">${next}</div>
+      ${+phq9 > 0 ? '<div class="crisis show" style="margin-top:14px"><strong>About your mood answers:</strong> if you are having thoughts of hurting yourself, please call or text <strong>988</strong> or talk to your doctor today.</div>' : ''}
+      <p class="small" style="margin-top:14px">${unsure ? `You skipped or answered &ldquo;Not sure&rdquo; to ${unsure} question${unsure > 1 ? 's' : ''}; a typical answer was used instead. ` : ''}
+        This estimate compares you with women in a national survey. It is not a diagnosis, and only a scan can measure bone density.</p>
+    </div>`;
+  out.style.display = 'block';
+  out.scrollIntoView({behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
