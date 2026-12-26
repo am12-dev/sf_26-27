@@ -80,3 +80,67 @@ SHORT_SLIDES = [
         ('Invite questions', 'Smile, pause, and say \u201cI\u2019d be happy to take your questions.\u201d'),
     ]},
 ]
+
+
+# Word-for-word script for each slide, about 150 words per minute so it fits the times above.
+SHORT_SCRIPTS = [
+    # 1. Title (0:15)
+    "Hi, I\u2019m [name] from [school]. My project asks a simple question: can the information from an ordinary "
+    "doctor\u2019s visit flag women with low bone density, without a scan? I tested this on 2,820 women from a national "
+    "health survey.",
+    # 2. Problem (0:35)
+    "Osteoporosis is silent. There are no symptoms until a bone breaks, often the hip, wrist or spine, after a minor fall. "
+    "In the U.S., routine bone density scans start at 65. Before that, the doctor has to decide who needs one, and the "
+    "tools they have are weak: in women aged 50 to 64 they score about 0.63 to 0.66, where 0.5 is a coin flip. Doctors need "
+    "a better way to pick out these women using information they already have.",
+    # 3. Question (0:30)
+    "So my question was: can machine learning, using only visit information, find postmenopausal women aged 50 to 65 with "
+    "low bone density? My hypothesis was that a model with 15 risk factors would beat OST, a formula that uses just weight "
+    "and age. OST is cited by the national screening guideline, so it is the bar to clear. I looked at two targets: "
+    "osteopenia or worse, and osteoporosis.",
+    # 4. Data (0:40)
+    "My data came from NHANES, a CDC survey: five cycles from 2005 to 2020, 56,769 people. I narrowed that to 2,820 "
+    "postmenopausal women of all races aged 50 to 65 who had a hip scan. The scan\u2019s T-score was the answer key: "
+    "1,453 women had osteopenia or worse and 156 had osteoporosis. The models never saw the scan. They used 15 predictors "
+    "chosen with an osteoporosis specialist, like weight, age, past fractures, family history and menopause. I decoded "
+    "70 raw files to build this table.",
+    # 5. Methods (0:45)
+    "I trained eight models, from logistic regression to boosted trees. I used nested cross-validation, which means the "
+    "model is chosen using training data only, so the women it is tested on never help pick it. Every model was compared "
+    "with OST on the same women, with confidence intervals, and I also trained on older years and tested on the newest. "
+    "Along the way I audited my own data. The CDC had re-released the 2017 to 2018 survey under new ID numbers, so 176 "
+    "women in my original cohort were counted twice. That made my early accuracy look 0.073 too high. I removed them and "
+    "added an automatic check.",
+    # 6. Results (0:45)
+    "Here is the main result. For osteoporosis, my model scored 0.822, compared with 0.800 for OST. That gain of 0.021 has "
+    "a confidence interval entirely above zero, so the model beats OST for osteoporosis. For osteopenia or worse, it scored "
+    "0.757 against 0.751: comparable to OST, because that interval crosses zero. The model also beat weight alone for both "
+    "targets. So my hypothesis is supported for osteoporosis, and the size of the gain matches what published studies report.",
+    # 7. Drivers (0:30)
+    "What drives the risk? Body weight, by far. Every extra 10 kilograms roughly halves the odds of low bone density. If I "
+    "remove weight and BMI, accuracy drops from 0.758 to 0.590. A past fracture and family history also raise risk. This "
+    "explains why OST is so hard to beat: a scale and a birthdate already carry most of the signal.",
+    # 8. Groups and time (0:35)
+    "Does it work for everyone? Without using race as an input, the model stayed within 0.03 of OST in all five racial "
+    "groups. Adding race raised accuracy a little, but race in clinical tools is debated, so I left it out. On newer years "
+    "the predicted risks held up well: 50 percent predicted versus 53 percent observed. One honest caveat: on those newer "
+    "years, the model chosen on old data trailed OST for osteopenia or worse.",
+    # 9. Clinic use (0:40)
+    "How could a clinic use this? First, the percentages can be trusted: when the model says 40 percent, about 40 percent "
+    "of those women really have low bone density. Then a clinic can pick a cutoff. At 35 percent, the model would find 89 "
+    "percent of women with osteopenia or worse and 151 of the 156 with osteoporosis, while skipping about 1 in 4 scans. "
+    "The table shows the trade-off for other cutoffs, so a clinic can choose.",
+    # 10. Web tool (0:30)
+    "I also turned the model into a prototype web tool. A woman answers the same 15 questions in plain language, and she "
+    "gets an answer like \u201cabout 9 in 10 women with answers like yours had low bone density\u201d, plus what raised "
+    "her estimate and a next step. Nothing is saved, and it is clearly marked as not a diagnosis. It still needs clinician "
+    "review before anyone uses it.",
+    # 11. Conclusions (0:40)
+    "To conclude: using only visit information, my model identified low bone density in women of all races. It beats OST "
+    "for osteoporosis and is comparable for osteopenia or worse. Weight and age carry most of the signal, and auditing my "
+    "own data changed my answer. It is not yet tested in a clinic and has only 156 osteoporosis cases, so my next steps are "
+    "to validate it in a clinic population, check each group separately, and have clinicians review the tool.",
+    # 12. Thanks (0:10)
+    "Thank you to my specialist, my mentors and the CDC. I\u2019d be happy to take your questions.",
+]
+assert len(SHORT_SCRIPTS) == len(SHORT_SLIDES)
