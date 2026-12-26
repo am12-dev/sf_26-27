@@ -182,18 +182,57 @@ render(d, [
           'cheating, because the answer would be inside the question.'),
 
     ('h1', '6. Step 4: preparing the inputs inside every model'),
-    ('p', 'Every one of the 8 models is wrapped in the same three-step \u201cpipeline\u201d (_pipe in the code):'),
-    ('n', [
-        '**Fill gaps (median imputation).** If a woman skipped a question, the gap is filled with the middle value '
-        '(median) of the training women. About 3.4% of all answers were missing; alcohol (14.6%) and income (10.0%) most often.',
-        '**Put everything on the same scale (standardisation).** Age is in years (50\u201365) and steroid use is 0 or 1. '
-        'Each column is converted to \u201chow many standard deviations above or below the training average\u201d, so no '
-        'column dominates just because its numbers are bigger.',
-        '**Fit the model** (one of the 8 below).',
+    ('p', 'Before any model sees the data, every woman\u2019s answers go through the same two clean-up steps, in the same '
+          'order, for all 8 models: **fill the gaps**, then **put every answer on one shared scale**. In the code this is a '
+          'three-step \u201cpipeline\u201d (_pipe): fill \u2192 rescale \u2192 model. The numbers below are from all 2,820 '
+          'women; inside each training round they shift slightly, because only that round\u2019s training women are used.'),
+    ('h3', '6.1 Filling gaps (median imputation)'),
+    ('p', '**The problem.** Some women skipped questions or answered \u201cdon\u2019t know\u201d. About 3.4% of all answers are '
+          'missing: for example, 281 women have no income answer, 412 have no alcohol answer and 6 have no weight. Most '
+          'models cannot work with a blank; they need a number in every box.'),
+    ('p', '**Why not just drop those women?** About 3 in 10 women skipped at least one question, and they were more likely '
+          'to have low bone density. Dropping them would have lost 45% of the osteoporosis cases (156 down to 85).'),
+    ('p', '**The fix.** Fill each blank with the **median**, the middle value among the training women:'),
+    ('table', [['Column', 'Median used to fill a blank'],
+               ['Weight', '73.55 kg'],
+               ['Income-to-poverty ratio', '2.56'],
+               ['Yes/no questions (steroids, fracture, no alcohol, \u2026)', '0 (\u201cno\u201d), because most women answered no']],
+     [3.4, 3.1]),
+    ('b', [
+        '**Why the median, not the average?** A few very heavy women pull the average weight up to 76.11 kg. The median '
+        '(73.55 kg) is the typical woman, and a few extreme values do not move it.',
+        '**Example:** a woman who skipped the income question is treated as if her income-to-poverty ratio were 2.56. That '
+        'is a neutral, typical value, so the gap neither raises nor lowers her risk much.',
+        '**One exception:** women who said they do not drink are given 0 drinks a day directly. That is a real answer, '
+        'not a gap, so it is never filled with the median.',
     ]),
-    ('callout', ['**Why inside the pipeline?** The median and the averages are learned from the **training women only**, '
-                 'every time. If they were calculated from all 2,820 women first, a tiny bit of information about the test '
-                 'women would leak into training. Keeping it in the pipeline makes that impossible.']),
+    ('h3', '6.2 Rescaling (standardisation)'),
+    ('p', '**The problem.** The answers come in very different units: age runs from 50 to 65 years, weight from 32 to 162 kg, '
+          'and steroid use is just 0 or 1. Some models, especially logistic regression and Ridge, treat bigger numbers as '
+          'louder, so weight would look important just because its numbers are big.'),
+    ('p', '**The fix.** Convert each answer to \u201chow many standard deviations above or below the average\u201d:'),
+    ('callout', ['**rescaled value = (her value \u2212 average) \u00f7 standard deviation**']),
+    ('table', [['Woman', 'Calculation', 'Rescaled'],
+               ['Age 63', '(63 \u2212 58.34) \u00f7 4.34', '**+1.07** (a bit older than average)'],
+               ['Weight 60 kg', '(60 \u2212 76.11) \u00f7 17.83', '**\u22120.90** (lighter than average)'],
+               ['Weight 120 kg', '(120 \u2212 76.11) \u00f7 17.83', '**+2.46** (much heavier)']],
+     [1.4, 2.2, 2.9]),
+    ('p', 'After this, every column is centred on 0, with a typical spread of about \u00b11. The models now compare **how '
+          'unusual** each answer is, not how big its units are. Tree models (random forest, LightGBM, XGBoost) do not '
+          'strictly need this step, but every model goes through it so all 8 are treated the same.'),
+    ('h3', '6.3 Fit the model'),
+    ('p', 'Only now is the filled, rescaled table handed to one of the 8 models described in sections 7 and 8.'),
+    ('h3', '6.4 Why this happens inside each training round'),
+    ('p', 'This is the subtle but important part. The median and the average are calculated **from the training women '
+          'only**, in every one of the 5 rounds of cross-validation (section 10). The test women are then filled and '
+          'rescaled using those training numbers.'),
+    ('callout', ['**Why?** If the median were calculated from all 2,820 women first, the test women\u2019s answers would '
+                 'already have shaped the numbers used in training. That is a small peek at the test, like a student seeing '
+                 'the class average on the exam before taking it. Keeping both steps inside the pipeline makes that peek '
+                 'impossible.',
+                 '**For a judge:** \u201cMissing answers were filled with the median and every input was rescaled to the '
+                 'same scale, but both were learned from the training women only in each round, so no information from the '
+                 'test women leaked into training.\u201d']),
 
     ('h1', '7. The 8 models, part 1: five classifiers'),
     ('p', 'A **classifier** learns the yes/no label. For each woman it outputs a number from 0 to 1, like \u201c0.73\u201d: '
