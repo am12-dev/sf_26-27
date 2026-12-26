@@ -280,13 +280,64 @@ render(d, [
     ('h3', 'How a predicted T-score becomes a risk score'),
     ('p', 'A **lower** predicted T-score means **higher** risk, so the program flips the sign (multiplies by \u22121). Now, '
           'like the classifiers, a bigger number means more risk, and the models can be compared fairly.'),
-    ('callout', ['**How accurate is the predicted T-score itself?** On women the model had not seen, Ridge explains about '
-                 '30% of the variation in T-scores (R\u00b2 0.30) and is typically 0.7 off; 76% of predictions are within 1.0 '
-                 'of the real value. Predictions are pulled towards the average (about \u22121.0), so cutting the predicted '
-                 'T-score at \u22122.5 would catch only 3 of 156 osteoporosis cases. That is why the project uses it to '
-                 '**rank** women (lower predicted T-score = higher risk), not as a stand-in for a scan. Ranked that way, '
-                 'it scores AUC 0.820 for osteoporosis. (These accuracy figures were checked separately; they are not in '
-                 'the output tables.)'], 'FBE3E6'),
+    ('h3', '8.1 How accurate is the predicted T-score?'),
+    ('p', 'A natural idea (suggested by a data scientist) is: predict the T-score, then compare it with \u22121.0 and '
+          '\u22122.5 just like a real scan. To see whether that works, the predicted T-scores were compared with the real '
+          'ones on women each model had **not** seen:'),
+    ('table', [['Regressor', 'R\u00b2', 'Typical error (MAE)', 'Within \u00b11.0 of real'],
+               ['Ridge \u2192 T', '0.30', '0.70', '76%'],
+               ['LightGBM \u2192 T', '0.30', '0.70', '76%'],
+               ['Random forest \u2192 T', '0.27', '0.71', '75%']],
+     [2.0, 0.9, 1.8, 1.8]),
+    ('b', [
+        '**Typical error 0.70:** on average the prediction is about 0.7 T-score units off. A woman whose real T-score is '
+        '\u22121.5 might be predicted as \u22120.8 or \u22122.2. For comparison, the whole osteopenia band (\u22121.0 to '
+        '\u22122.5) is only 1.5 units wide.',
+        '**R\u00b2 0.30:** real T-scores vary a lot (from \u22124.75 to +4.98). R\u00b2 is the share of that variation the '
+        'model explains. 0.30 means about 30%; the other 70% comes from things a survey cannot capture, such as genetics, '
+        'how much bone was built when young, and lifelong diet.',
+        '**Plainly:** the predictions are in the right neighbourhood, but not precise enough to replace a DXA scan.',
+    ]),
+    ('h3', '8.2 Why cutting the prediction at \u22122.5 fails: shrinkage'),
+    ('p', 'When the model is unsure, its safest guess is close to the **average** T-score (about \u22120.96). That keeps its '
+          'error small on average, but it means it **never predicts extreme values**. Everyone is squeezed towards the middle:'),
+    ('table', [['', 'Lowest T-score', 'Highest T-score'],
+               ['Real women', '\u22124.75', '+4.98'],
+               ['Ridge predictions', '\u22122.80', '+1.49']],
+     [2.2, 2.0, 2.0]),
+    ('table', [['Group', 'Real average T', 'Predicted average T'],
+               ['Osteoporosis', '**\u22122.88**', '**\u22121.58**'],
+               ['Osteopenia only', '\u22121.64', '\u22121.17'],
+               ['Normal', '\u22120.11', '\u22120.70']],
+     [2.2, 2.0, 2.0]),
+    ('p', 'Women with osteoporosis are predicted **too high** (pulled up towards the average), and normal women are predicted '
+          '**too low** (pulled down). As a result, almost nobody gets a predicted T-score of \u22122.5 or lower: only **5 '
+          'women** out of 2,820, and just **3** of them are among the 156 real osteoporosis cases. Using the cut-off '
+          'literally would **miss 153 of 156** women with osteoporosis. (Cutting at \u22121.0 does better, 70% sensitivity '
+          'and 68% specificity, but the fixed cut-off is still not the best use of the prediction.)'),
+    ('callout', ['**Analogy:** a weather forecaster with limited information always predicts temperatures close to normal. '
+                 'If heat warnings were only issued when the forecast was over 100\u00b0F, there would almost never be a '
+                 'warning, even on days that really reached 100\u00b0F.']),
+    ('h3', '8.3 The fix: rank women instead of cutting'),
+    ('p', 'The exact number is squeezed, but the **order is still mostly right**: women with lower predictions really do tend '
+          'to have weaker bones. So instead of asking \u201cis her prediction below \u22122.5?\u201d, the project sorts all '
+          'women from lowest predicted T-score to highest and flags the top of the list:'),
+    ('table', [['Flag the lowest\u2026', 'Women flagged', 'Osteoporosis cases caught'],
+               ['predictions \u2264 \u22122.5', '5', '**3 of 156** (2%)'],
+               ['10% of women (predicted T \u2264 \u22121.65)', '282', '**75 of 156** (48%)'],
+               ['25% of women (predicted T \u2264 \u22121.37)', '705', '**109 of 156** (70%)']],
+     [2.6, 1.4, 2.5]),
+    ('p', 'Same model, same predictions: ranking instead of using the fixed cut-off goes from 3 cases caught to 109. '
+          '**AUC measures exactly this ranking** (section 11), so shrinkage does not hurt it. Ranked this way, Ridge '
+          '\u2192 T scores AUC 0.820 for osteoporosis, and the nested result (section 12), where Ridge \u2192 T won most '
+          'rounds, is 0.822, which beats OST (0.800).'),
+    ('h3', '8.4 Next step'),
+    ('p', 'Stronger predictors (for example vitamin D, grip strength, detailed fracture and medication history) would raise '
+          'R\u00b2 and reduce shrinkage. Eventually the predicted T-score might be trustworthy as a number, not just as a ranking.'),
+    ('callout', ['**For a judge:** \u201cThree of my eight models predict the T-score directly. The predictions are pulled '
+                 'towards the average, so cutting them at \u22122.5 would catch only 3 of 156 cases. Instead I rank women '
+                 'by predicted T-score and refer the highest-risk ones, which gives AUC 0.82 for osteoporosis.\u201d',
+                 '(These accuracy figures were checked separately; they are not in the output tables.)'], 'FBE3E6'),
 
     ('h1', '9. Summary of the 8 models'),
     ('table', [['#', 'Model', 'Type', 'Learns', 'Outputs', 'Risk score used'],
@@ -347,9 +398,47 @@ render(d, [
         '**Refit and score:** train the winner on all 4 training groups, then score the locked-away test group.',
         'After 5 rounds every woman has one score from a model that was **chosen and trained without her**.',
     ]),
-    ('p', 'Which model won each round: for osteopenia or worse, elastic net twice, Ridge \u2192 T twice and LightGBM \u2192 T '
-          'once; for osteoporosis, Ridge \u2192 T four times and LightGBM \u2192 T once. So your headline numbers mostly come '
-          'from predicting the T-score.'),
+    ('h3', 'The sizes in each round'),
+    ('table', [['Piece', 'About how many women', 'Used for'],
+               ['Outer test group', '564 (about 31 osteoporosis cases)', 'The final exam; locked away until the end of the round'],
+               ['Outer training groups', '2,256', 'Everything else in the round'],
+               ['Inner groups (3)', '752 each', 'Tryouts: all 8 models train on 2, are scored on the 3rd, 3 times'],
+               ['Inner score', 'average of 3 AUCs', 'Highest average wins the round']],
+     [1.7, 2.1, 2.7]),
+    ('p', 'Ridge\u2019s own penalty strength (13 options) is also chosen using training women only, so nothing about the '
+          'test group influences any choice.'),
+    ('h3', 'Who won each round'),
+    ('table', [['Outer round', 'Osteopenia or worse', 'Osteoporosis'],
+               ['1', 'Elastic net', 'Ridge \u2192 T'],
+               ['2', 'Ridge \u2192 T', 'Ridge \u2192 T'],
+               ['3', 'Ridge \u2192 T', 'Ridge \u2192 T'],
+               ['4', 'Elastic net', 'LightGBM \u2192 T'],
+               ['5', 'LightGBM \u2192 T', 'Ridge \u2192 T']],
+     [1.4, 2.5, 2.5]),
+    ('b', [
+        'Out of 10 tryouts (5 rounds \u00d7 2 targets), **Ridge \u2192 T won 6**, including 4 of 5 for osteoporosis.',
+        'A **T-score regressor** (Ridge \u2192 T or LightGBM \u2192 T) won **8 of 10**. So the headline numbers mostly come '
+        'from predicting the T-score.',
+        'The test women were never used in the tryouts, so these wins are not luck on the final exam.',
+        'For osteopenia or worse the winner changes between rounds because the top models are almost tied (0.758, 0.756, '
+        '0.756, 0.756 on the leaderboard). Small changes in which women are in training decide the winner. That is normal.',
+    ]),
+    ('h3', 'Why Ridge kept winning'),
+    ('n', [
+        '**It learns from more information.** A classifier only sees a yes/no label. For osteoporosis that is 156 \u201cyes\u201d '
+        'and 2,664 \u201cno\u201d, and a woman at \u22122.4 looks the same as a woman at +1.0 (both \u201cno\u201d). Ridge '
+        'sees the actual T-score of all 2,820 women, so it learns that \u22122.4 is nearly osteoporosis. This matters most '
+        'when \u201cyes\u201d cases are rare, which is why Ridge dominated the osteoporosis target.',
+        '**The relationships are mostly straight lines.** Lower weight means a lower T-score; older age means a lower T-score. '
+        'A simple linear formula captures that well, while complex tree models (random forest, XGBoost) can memorise noise '
+        'in a dataset of this size.',
+        '**Its penalty prevents overfitting.** The \u201cridge\u201d penalty shrinks the weights so no single predictor gets '
+        'an exaggerated influence.',
+    ]),
+    ('callout', ['**For a judge:** \u201cI let the models compete fairly inside each training set, and the winner was then '
+                 'tested on women it had never seen. Ridge regression, which predicts the actual T-score, won most often, '
+                 'especially for osteoporosis, because it learns from every woman\u2019s real bone density instead of just '
+                 'a yes/no label.\u201d']),
     ('h3', 'One technical fix: ranking within each round'),
     ('p', 'Different rounds can pick different kinds of model, so their scores are on different scales (0\u20131 for a '
           'classifier, about \u22121 to 4 for a flipped T-score). Before pooling, each round\u2019s scores are turned into '
