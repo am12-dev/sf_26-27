@@ -115,7 +115,7 @@ render(d, [
         '**Prepare the inputs**: the 15 predictors, with gaps filled and values put on the same scale (sections 5\u20136).',
         '**Train 8 models**: 5 that learn the yes/no label and 3 that learn the T-score number itself (sections 7\u20139).',
         '**Test them on women they have not seen**, using cross-validation and nested cross-validation (sections 10 and 12).',
-        '**Grade them**: AUC, comparison with OST, calibration, referral rules and a test on newer years (sections 11 and 13\u201317).',
+        '**Grade them**: AUC, comparison with OST, calibration, referral rules and a test on newer years (sections 11 and 13\u201317), then what it means for a clinic (section 18).',
     ]),
     ('callout', ['**One idea to hold on to:** a model is a recipe that turns a woman\u2019s answers into a risk score. '
                  '\u201cTraining\u201d means adjusting the recipe so it fits women whose scan result we know. '
@@ -508,7 +508,107 @@ render(d, [
           'An unweighted logistic regression\u2019s probabilities held up well: predicted 50.3% vs observed 53.1%, '
           'calibration slope 1.01 (1.00 is perfect).'),
 
-    ('h1', '18. Where each headline number comes from'),
+    ('h1', '18. What this means for a clinician'),
+    ('p', 'Judges and doctors will ask: \u201cIs this actually better than OST in a clinic?\u201d This section answers in '
+          'clinic terms: patients, scans and cases found. It uses the **web-tool model** (unweighted logistic regression on '
+          'all 2,820 women), because that is the model a clinician would actually try, and its outputs are real percentages.'),
+    ('h3', '18.1 What goes in: 15 questions vs OST\u2019s 2'),
+    ('table', [['Area', 'Predictors in the model'],
+               ['Basics', 'Age, weight, BMI (from height and weight), income-to-poverty ratio'],
+               ['Reproductive', 'Years since menopause, ever used estrogen'],
+               ['Medical', 'Prior fracture, diabetes, steroid use'],
+               ['Family', 'Parent broke a hip, family history of osteoporosis'],
+               ['Lifestyle', 'Ever smoked, alcohol (none / under 3 / 3+ drinks a day)'],
+               ['Mood and sleep', 'PHQ-9 depression score, hours of sleep'],
+               ['OST, for comparison', '**Age and weight only**: OST = 0.2 \u00d7 (weight in kg \u2212 age)']],
+     [1.7, 4.8]),
+    ('h3', '18.2 How each answer changes her risk'),
+    ('p', 'The model starts from an average woman and each answer pushes her odds of osteopenia or worse up or down. '
+          'Above 1 raises risk; below 1 lowers it.'),
+    ('table', [['Answer', 'Effect on her odds'],
+               ['Each extra 10 kg of body weight', '**\u00d7 0.47** (roughly halves the odds)'],
+               ['Prior fracture', '**\u00d7 2.09** (doubles the odds)'],
+               ['Family history of osteoporosis', '\u00d7 1.37'],
+               ['Each 5 years older', '\u00d7 1.22'],
+               ['Parent broke a hip', '\u00d7 1.21'],
+               ['Ever smoked', '\u00d7 1.16'],
+               ['Steroid use', '\u00d7 1.14'],
+               ['Depression score (PHQ-9) 5 points higher', '\u00d7 1.10'],
+               ['Each 5 years since menopause', '\u00d7 1.07'],
+               ['Ever used estrogen', '\u00d7 0.88'],
+               ['Diabetes', '\u00d7 0.77']],
+     [3.6, 2.9]),
+    ('b', [
+        '**Weight is the main driver**, the same idea OST is built on.',
+        '**A prior fracture is the second-biggest factor**, and OST ignores it completely.',
+        'Diabetes and estrogen lower the estimate, which fits what is known: women with type 2 diabetes tend to have '
+        'higher bone density, and estrogen protects bone.',
+        'Weight and BMI overlap, so BMI on its own looks odd (\u00d7 1.22 per 5 units). Taken together, a woman 10 kg heavier '
+        'at the same height ends up at about \u00d7 0.55.',
+    ]),
+    ('h3', '18.3 Example patients'),
+    ('table', [['Patient', 'Model: risk of osteopenia or worse', 'OST score (under 2 = flag)'],
+               ['A. 62 y, 55 kg, prior fracture, family history', '91% \u2192 scan', '\u22121.4 \u2192 flag'],
+               ['F. 64 y, 70 kg, no risk factors', '61% \u2192 scan', '1.2 \u2192 flag'],
+               ['**E. 58 y, 75 kg, prior fracture**', '**64% \u2192 scan**', '**3.4 \u2192 not flagged**'],
+               ['B. 58 y, 75 kg, no risk factors', '46% \u2192 scan', '3.4 \u2192 not flagged'],
+               ['D. 60 y, 80 kg, no risk factors', '41% \u2192 scan', '4.0 \u2192 not flagged'],
+               ['G. 52 y, 90 kg, no risk factors', '20% \u2192 can wait', '7.6 \u2192 not flagged'],
+               ['C. 55 y, 100 kg, no risk factors', '13% \u2192 can wait', '9.0 \u2192 not flagged']],
+     [2.8, 2.0, 1.7]),
+    ('p', 'Height 163 cm except A (160 cm) and C (165 cm). The model\u2019s referral line is 35%. Patient E shows where the '
+          'model adds something: an average-weight woman with a prior fracture. OST says she is fine; the model puts her at '
+          '64%. In the cohort, **221 women had a prior fracture but were not flagged by OST, and 115 of them (52%) had '
+          'osteopenia or worse.**'),
+    ('pagebreak',),
+    ('h3', '18.4 Overall accuracy vs OST (headline result)'),
+    ('table', [['Detecting', 'Model', 'OST', 'Difference (95% CI)', 'Conclusion'],
+               ['Osteoporosis (T \u2264 \u22122.5)', '0.822', '0.800', '+0.021 (+0.008 to +0.035)', '**Model better**'],
+               ['Osteopenia or worse (T \u2264 \u22121.0)', '0.757', '0.751', '+0.007 (\u22120.001 to +0.014)', 'Not separable (about the same)']],
+     [1.8, 0.7, 0.6, 1.8, 1.6]),
+    ('p', 'These are the nested cross-validation AUCs from section 12: how well each tool ranks women (0.5 = coin flip, '
+          '1.0 = perfect).'),
+    ('h3', '18.5 Head-to-head: the same number of DXA scans'),
+    ('p', 'The fairest clinical test: let both tools order the **same number of scans** and count who each one finds.'),
+    ('table', [['Scans ordered', 'Osteoporosis found (of 156): OST', 'Model',
+                'Osteopenia or worse found (of 1,453): OST', 'Model'],
+               ['37% of women (OST < 2)', '121', '**125**', '780', '778'],
+               ['48% of women (OST < 3)', '137', '**140**', '963', '964'],
+               ['60% of women (OST < 4)', '142', '**146**', '1,109', '1,118']],
+     [1.8, 1.4, 0.8, 1.4, 0.8]),
+    ('b', [
+        '**Osteoporosis:** for the same scans, the model finds **3\u20134 more cases**, about **1\u20132 extra per 1,000 '
+        'women screened**. Real and consistent, but small.',
+        '**Osteopenia or worse:** the two tools are **essentially the same**.',
+    ]),
+    ('h3', '18.6 Referral cut-offs in the web tool'),
+    ('table', [['Scan if risk \u2265', 'Scans per 100 women', 'Osteopenia or worse found', 'Osteoporosis found (of 156)'],
+               ['30%', '80', '93%', '152'],
+               ['**35% (default)**', '**75**', '**89%**', '**152**'],
+               ['40%', '69', '84%', '150'],
+               ['50%', '56', '74%', '144']],
+     [1.4, 1.6, 1.8, 1.7]),
+    ('p', 'The 35% line is safety-first: it catches almost every osteoporosis case but saves only 1 in 4 scans. At the other '
+          'end, 317 women (11%) scored under 20%, and only 2 of them had osteoporosis.'),
+    ('h3', '18.7 Would it help in primary care?'),
+    ('table', [['Where it helps', 'Where it adds little'],
+               ['Counts fracture and family history, so it flags women like patient E whom OST misses',
+                'For osteopenia, OST does just as well with only age and weight'],
+               ['Gives a readable percentage (\u201cabout 6 in 10\u201d) instead of an OST number',
+                'Women with a prior fracture usually qualify for DXA under guidelines anyway'],
+               ['A patient can complete it herself, at home or in the waiting room',
+                'At the 35% default it still refers 75% of women'],
+               ['Finds a clear low-risk group (under 20%)',
+                'The gain over OST was not clear on newer years (section 17), and it is untested in clinics']],
+     [3.25, 3.25]),
+    ('callout', ['**For a judge:** \u201cIn a clinic, my model behaves like OST plus fracture and family history, packaged as '
+                 'a questionnaire patients can fill in themselves. For osteoporosis it finds a few more cases than OST for '
+                 'the same number of scans; for osteopenia it is about the same. The next step is testing it on real '
+                 'clinic patients.\u201d',
+                 '(Sections 18.3 and 18.5 are extra checks on the web-tool model\u2019s out-of-fold predictions; they are '
+                 'not in the project output tables. 18.2 and 18.6 come from web_tool/model_params.json.)'], 'FBE3E6'),
+
+    ('h1', '19. Where each headline number comes from'),
     ('table', [['Number', 'What it is', 'Step'],
                ['2,820 / 1,453 / 156', 'women / osteopenia or worse / osteoporosis', 'Steps 1\u20132'],
                ['0.757 and 0.822', 'nested AUC, osteopenia+ and osteoporosis', 'Step 7 (section 12)'],
@@ -521,7 +621,7 @@ render(d, [
                ['0.733 / 0.805, slope 1.01', 'test on 2017\u20132020', 'Step 12']],
      [1.8, 3.2, 1.5]),
 
-    ('h1', '19. Glossary'),
+    ('h1', '20. Glossary'),
     ('table', [['Term', 'Plain meaning'],
                ['Classifier', 'A model that predicts yes/no (here, a 0\u20131 score)'],
                ['Regressor', 'A model that predicts a number (here, the T-score)'],
